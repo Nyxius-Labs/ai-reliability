@@ -11,7 +11,7 @@
    "coverage_start": "2023-01-01",
    "ok": true,
    "error": null,
-   "last_success": "2026-12-04T17:17:01Z"
+   "last_success": "2026-12-04T19:17:01Z"
   },
   {
    "id": "openai",
@@ -24,7 +24,7 @@
    "coverage_start": "2023-01-05",
    "ok": true,
    "error": null,
-   "last_success": "2026-12-04T17:17:01Z"
+   "last_success": "2026-12-04T19:17:01Z"
   },
   {
    "id": "github-copilot",
@@ -37,7 +37,7 @@
    "coverage_start": "2023-01-01",
    "ok": true,
    "error": null,
-   "last_success": "2026-12-04T17:17:01Z"
+   "last_success": "2026-12-04T19:17:01Z"
   },
   {
    "id": "google",
@@ -50,7 +50,7 @@
    "coverage_start": "2026-02-27",
    "ok": true,
    "error": null,
-   "last_success": "2026-12-04T17:17:01Z"
+   "last_success": "2026-12-04T19:17:01Z"
   },
   {
    "id": "mistral",
@@ -63,7 +63,7 @@
    "coverage_start": "2026-02-18",
    "ok": true,
    "error": null,
-   "last_success": "2026-12-04T17:17:01Z"
+   "last_success": "2026-12-04T19:17:01Z"
   },
   {
    "id": "xai",
@@ -74,8 +74,8 @@
    "definition": "status.cursor.com now redirects to status.x.ai, so xAI and Cursor share one page and one row. The compat feed gives an impact (none, minor, major, critical) for the 50 latest incidents; older ones come from the RSS feed, whose severity words we map as info = none, disruption = minor, outage = major. Coverage starts in September 2026.",
    "api_rule": "Everything except the consumer Grok products (Grok bot, grok.com, voice, Imagine, mobile apps) counts: the xAI API, the Agent SDK, and Cursor's IDE, CLI, cloud agents, automations and review agents.",
    "coverage_start": "2026-09-07",
-   "ok": true,
-   "error": null,
+   "ok": false,
+   "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
    "last_success": "2026-12-04T17:17:01Z"
   },
   {
@@ -89,7 +89,7 @@
    "coverage_start": "2024-05-09",
    "ok": true,
    "error": null,
-   "last_success": "2026-12-04T17:17:01Z"
+   "last_success": "2026-12-04T19:17:01Z"
   },
   {
    "id": "openrouter",
@@ -102,7 +102,7 @@
    "coverage_start": "2026-09-23",
    "ok": true,
    "error": null,
-   "last_success": "2026-12-04T17:17:01Z"
+   "last_success": "2026-12-04T19:17:01Z"
   },
   {
    "id": "groq",
@@ -115,7 +115,7 @@
    "coverage_start": "2024-03-25",
    "ok": true,
    "error": null,
-   "last_success": "2026-12-04T17:17:01Z"
+   "last_success": "2026-12-04T19:17:01Z"
   },
   {
    "id": "perplexity",
@@ -128,7 +128,7 @@
    "coverage_start": "2024-07-30",
    "ok": true,
    "error": null,
-   "last_success": "2026-12-04T17:17:01Z"
+   "last_success": "2026-12-04T19:17:01Z"
   },
   {
    "id": "cohere",
@@ -141,7 +141,7 @@
    "coverage_start": "2024-02-12",
    "ok": true,
    "error": null,
-   "last_success": "2026-12-04T17:17:01Z"
+   "last_success": "2026-12-04T19:17:01Z"
   }
  ],
  "missing": [

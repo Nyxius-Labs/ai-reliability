@@ -1,11 +1,11 @@
 {
-"generated": "2026-12-04T17:17:01Z",
+"generated": "2026-12-04T19:17:01Z",
 "since": "2023-01-01",
 "sources": {
 "anthropic": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-04T17:17:01Z",
+"last_success": "2026-12-04T19:17:01Z",
 "n": 954,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2023-01-01"
@@ -13,15 +13,15 @@
 "openai": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-04T17:17:01Z",
-"n": 1027,
+"last_success": "2026-12-04T19:17:01Z",
+"n": 1028,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2023-01-05"
 },
 "github-copilot": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-04T17:17:01Z",
+"last_success": "2026-12-04T19:17:01Z",
 "n": 784,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2023-01-01"
@@ -29,7 +29,7 @@
 "google": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-04T17:17:01Z",
+"last_success": "2026-12-04T19:17:01Z",
 "n": 1,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-02-27"
@@ -37,23 +37,24 @@
 "mistral": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-04T17:17:01Z",
+"last_success": "2026-12-04T19:17:01Z",
 "n": 51,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-02-18"
 },
 "xai": {
-"ok": true,
-"error": null,
+"ok": false,
+"error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
 "last_success": "2026-12-04T17:17:01Z",
 "n": 81,
 "last_full": "2026-12-03T22:42:50Z",
-"coverage_start": "2026-09-07"
+"coverage_start": "2026-09-07",
+"last_attempt": "2026-12-04T19:17:01Z"
 },
 "deepseek": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-04T17:17:01Z",
+"last_success": "2026-12-04T19:17:01Z",
 "n": 116,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-05-09"
@@ -61,7 +62,7 @@
 "openrouter": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-04T17:17:01Z",
+"last_success": "2026-12-04T19:17:01Z",
 "n": 8,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-09-23"
@@ -69,7 +70,7 @@
 "groq": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-04T17:17:01Z",
+"last_success": "2026-12-04T19:17:01Z",
 "n": 119,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-03-25"
@@ -77,15 +78,15 @@
 "perplexity": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-04T17:17:01Z",
-"n": 37,
+"last_success": "2026-12-04T19:17:01Z",
+"n": 38,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-07-30"
 },
 "cohere": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-04T17:17:01Z",
+"last_success": "2026-12-04T19:17:01Z",
 "n": 66,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-02-12"
@@ -57600,6 +57601,21 @@
 "in_scope": true
 },
 {
+"provider": "openai",
+"incident_id": "01M917EE0Y1DMFPWYC5PNV4KP1",
+"title": "Intermittent errors starting and resuming Codex Cloud tasks",
+"impact": "none",
+"impact_raw": "worst component status: operational",
+"components": [],
+"start": "2026-12-04T19:10:39Z",
+"end": null,
+"duration_hours": null,
+"status": "investigating",
+"url": "https://status.openai.com/incidents/01M917EE0Y1DMFPWYC5PNV4KP1",
+"api_coding": true,
+"in_scope": true
+},
+{
 "provider": "openrouter",
 "incident_id": "73ea3746-4103-4f7d-a3f3-23b04178bfaa",
 "title": "Sign-in and sign-up failures on openrouter.ai",
@@ -58338,6 +58354,21 @@
 "duration_hours": null,
 "status": "investigating",
 "url": "https://status.perplexity.com/incidents/01M910J9KVFNZVQ1SESSS2VFZF",
+"api_coding": false,
+"in_scope": true
+},
+{
+"provider": "perplexity",
+"incident_id": "01M915PACNW98P5015NZ4NTQHE",
+"title": "Third-party Computer connectors unavailable",
+"impact": "none",
+"impact_raw": "worst component status: operational",
+"components": [],
+"start": "2026-12-04T18:40:00Z",
+"end": null,
+"duration_hours": null,
+"status": "investigating",
+"url": "https://status.perplexity.com/incidents/01M915PACNW98P5015NZ4NTQHE",
 "api_coding": false,
 "in_scope": true
 },
