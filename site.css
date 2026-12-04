@@ -24,8 +24,8 @@ a:hover { text-decoration-color: var(--ink); }
 @media (max-width: 860px) { .bar nav a:not(.keep) { display: none; } }
 
 /* hero */
-.hero { padding: 64px 0 28px; }
-.hero h1 { font-size: clamp(36px, 5.2vw, 64px); font-weight: 300; line-height: 1.04; letter-spacing: -0.02em; margin: 0 0 18px; max-width: 16ch; }
+.hero { padding: 40px 0 18px; }
+.hero h1 { font-size: clamp(30px, 4vw, 46px); font-weight: 300; line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 8px; }
 .hero .sub { color: #cfcfcf; font-size: 19px; max-width: 60ch; margin: 0 0 18px; }
 .meta { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
 .caveat { border-left: 2px solid var(--line); padding: 2px 0 2px 16px; color: var(--muted); font-size: 15px; max-width: 78ch; margin: 26px 0 0; }
@@ -111,3 +111,21 @@ ul.plain { padding-left: 18px; color: #cfcfcf; max-width: 80ch; } ul.plain li { 
 /* footer */
 footer { border-top: 1px solid var(--rule); margin-top: 60px; padding: 26px 0 40px; font: 12.5px var(--mono); color: var(--muted); }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; }
+
+.hero .controls { margin-top: 16px; }
+figure.lead { margin: 12px 0 0; }
+.cap { color: var(--muted); font-size: 14.5px; margin: 0 0 6px; }
+.cap select { margin-left: 8px; }
+section { padding: 36px 0 6px; margin-top: 30px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+.now { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.card { min-height: 0; padding: 12px 14px 14px; }
+.card .last { font-size: 13.5px; }
+details summary { cursor: pointer; font-size: 20px; list-style: none; }
+details summary::before { content: "+ "; color: var(--muted); font-family: var(--mono); }
+details[open] summary::before { content: "− "; }
+details > p { color: #cfcfcf; max-width: 78ch; }
+figcaption { color: var(--muted); font-size: 13.5px; margin-top: 6px; }
+figure.lead { overflow-x: auto; }
+figure.lead svg { min-width: 860px; }

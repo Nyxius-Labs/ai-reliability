@@ -10,14 +10,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,200..700;1,8..60,200..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="site.css" />
+  <link rel="stylesheet" href="site.css?v=3" />
 </head>
 <body>
   <header class="bar">
     <div class="wrap">
       <a class="mark" href="./"><span class="dot" aria-hidden="true"></span>AI Reliability</a>
       <nav aria-label="Sections">
-        <a class="keep" href="#now">now</a><a href="#last90">90 days</a><a href="#monthly">monthly</a><a href="#resolve">resolve</a><a href="#timing">timing</a><a href="#cost-sec">cost</a><a href="#sources">sources</a><a class="keep" href="https://github.com/Nyxius-Labs/ai-reliability">github</a>
+        <a href="#now">now</a><a href="#monthly">monthly</a><a href="#resolve">resolve</a><a href="#timing">timing</a><a href="#last90">table</a><a href="#method">method</a><a class="keep" href="https://github.com/Nyxius-Labs/ai-reliability">github</a>
       </nav>
     </div>
   </header>
@@ -25,101 +25,87 @@
   <main class="wrap">
     <div class="hero">
       <h1>How often AI services break</h1>
-      <p class="sub">Every incident that eleven AI providers post on their public status pages, from Anthropic and OpenAI to GitHub Copilot and DeepSeek, collected every hour.</p>
       <p class="meta" id="updated">Loading data…</p>
-      <p class="caveat"><strong>Read this before comparing providers.</strong> Each provider decides what counts as an incident, when to open and close it, and how severe it is. A provider that posts small problems openly shows more incidents than one that posts only large ones. These are counts of status-page posts, not measured uptime, so they do not rank providers. Details under <a href="#sources">sources</a>.</p>
-    </div>
-
-    <div class="controls">
-      <span class="lab">Show</span>
-      <div class="toggle" role="group" aria-label="Which incidents">
-        <button type="button" data-view="api" aria-pressed="true">API and coding products</button>
-        <button type="button" data-view="all" aria-pressed="false">All incidents</button>
+      <div class="controls">
+        <div class="toggle" role="group" aria-label="Which incidents">
+          <button type="button" data-view="api" aria-pressed="true">API and coding</button>
+          <button type="button" data-view="all" aria-pressed="false">All incidents</button>
+        </div>
+        <span class="note">Counts of what providers post on their status pages, not measured uptime. <a href="#method">How to read this</a></span>
       </div>
     </div>
-    <p class="note" id="viewnote"></p>
+
+    <figure class="lead" id="strip" aria-label="Last 90 days by provider"></figure>
+    <div class="legend" id="legend-s"></div>
 
     <section id="now">
-      <p class="eyebrow">Now</p>
-      <h2>Status right now</h2>
-      <p>Incidents open on each page at the last update, and the most recent one posted.</p>
+      <h2>Right now</h2>
       <div class="now" id="nowgrid"></div>
     </section>
 
-    <section id="last90">
-      <p class="eyebrow">Last 90 days</p>
-      <h2>Incidents by provider</h2>
-      <p>One row per status page. Click a column to sort; the order is for reading, not a ranking.</p>
-      <div class="table-wrap"><table class="league" id="league"></table></div>
-      <p class="note" id="leaguenote"></p>
-    </section>
-
     <section id="monthly">
-      <p class="eyebrow">Last 24 months</p>
       <h2>Incidents per month</h2>
-      <p>Incidents that started each month, by the impact the provider posted. All panels share one scale. Months before a page's coverage starts are blank.</p>
+      <p class="cap">Last 24 months, by posted impact. Shared scale.</p>
       <div class="legend" id="legend-n"></div>
       <div class="multiples" id="mult-n"></div>
-      <h3>Hours with an open incident</h3>
-      <p class="lede">Hours each month with at least one incident open; overlapping incidents count once. The white part is hours with a major or critical incident open.</p>
+      <h2 style="margin-top:44px">Hours with an incident open</h2>
+      <p class="cap">Per month. White: a major or critical incident open.</p>
       <div class="legend" id="legend-h"></div>
       <div class="multiples" id="mult-h"></div>
     </section>
 
-    <section id="resolve">
-      <p class="eyebrow">Last 12 months</p>
-      <h2>Time to resolve</h2>
-      <p>Hours from the posted start to the posted resolution. The dot is the median; the line runs from the 25th to the 75th percentile.</p>
-      <figure id="ttr"></figure>
+    <section class="two">
+      <div id="resolve">
+        <h2>Time to resolve</h2>
+        <p class="cap">Last 12 months. Dot: median. Line: middle half of incidents.</p>
+        <figure id="ttr"></figure>
+      </div>
+      <div id="timing">
+        <h2>When incidents start</h2>
+        <p class="cap">Last 12 months, day and hour (UTC). <select id="heatsel" aria-label="Status page"></select></p>
+        <figure id="heat"></figure>
+      </div>
     </section>
 
-    <section id="timing">
-      <p class="eyebrow">Last 12 months</p>
-      <h2>When incidents start</h2>
-      <p>Incident starts by day of week and hour (UTC). Brighter cells have more incidents.</p>
-      <div class="controls" style="margin-top:12px"><span class="lab">Page</span><select id="heatsel" aria-label="Status page"></select></div>
-      <figure id="heat"></figure>
-    </section>
-
-    <section id="cost-sec">
-      <p class="eyebrow">Why it matters</p>
-      <h2>What an incident costs</h2>
-      <div class="cost" id="cost"></div>
+    <section id="last90">
+      <h2>Last 90 days, in numbers</h2>
+      <p class="cap">Click a column to sort. The order is not a ranking.</p>
+      <div class="table-wrap"><table class="league" id="league"></table></div>
+      <p class="note" id="leaguenote"></p>
     </section>
 
     <section id="latest">
-      <p class="eyebrow">Feed</p>
       <h2>Latest incidents</h2>
       <ul class="recent" id="recent"></ul>
     </section>
 
-    <section id="sources">
-      <p class="eyebrow">Method</p>
-      <h2>Sources and definitions</h2>
-      <p>Each row is one public status page. Severity is the provider's own label where the page has one; otherwise it is the worst component status the provider posted. "API or coding product" is our rule, written out for each page.</p>
-      <div class="table-wrap"><table id="srctable"></table></div>
-      <h3>Not included</h3>
-      <ul class="plain" id="missing"></ul>
-      <h3>How the numbers are built</h3>
-      <ul class="plain">
-        <li>An incident is an entry the provider posted on its status page. Scheduled maintenance is left out.</li>
-        <li>Start is the posted start time (Statuspage's started_at, else the time it was opened); end is the posted resolution. All times are UTC.</li>
-        <li>Incidents open longer than <span class="capH">72</span> hours count as <span class="capH">72</span> hours in hour-based measures (<span id="ncapped">0</span> incidents). Incidents still open run to the time of the update.</li>
-        <li>Some incidents are posted after the fact with the same start and end time (<span id="nzero">0</span> incidents). They count as incidents but add no hours and are left out of time to resolve.</li>
-        <li>Share of hours with a major or critical incident is the hours with at least one such incident open, divided by all hours since the page's coverage starts.</li>
-        <li>Status pages report partial problems, such as higher error rates for some users or models. An open incident does not mean the service was down for everyone.</li>
-        <li>Pages are fetched every hour. The full incident table is in <a href="https://github.com/Nyxius-Labs/ai-reliability/tree/main/monitor/data">monitor/data</a>; status-page content belongs to the providers.</li>
-      </ul>
+    <section id="method">
+      <details>
+        <summary>How to read this, sources and definitions</summary>
+        <p class="note" id="viewnote"></p>
+        <p>Each provider decides what counts as an incident, when to open and close it, and how severe it is. A provider that posts small problems openly shows more incidents than one that posts only large ones, so these counts do not rank providers. Status pages report partial problems; an open incident does not mean the service was down for everyone.</p>
+        <div class="table-wrap"><table id="srctable"></table></div>
+        <h3>Not included</h3>
+        <ul class="plain" id="missing"></ul>
+        <h3>How the numbers are built</h3>
+        <ul class="plain">
+          <li>An incident is an entry the provider posted on its status page. Scheduled maintenance is left out. Times are UTC.</li>
+          <li>Start is the posted start time (Statuspage's started_at, else the time it was opened); end is the posted resolution.</li>
+          <li>Incidents open longer than <span class="capH">72</span> hours count as <span class="capH">72</span> hours (<span id="ncapped">0</span> incidents). Incidents still open run to the time of the update.</li>
+          <li>Incidents posted after the fact with no duration (<span id="nzero">0</span>) count as incidents but add no hours.</li>
+          <li>Pages are fetched every hour. The incident table is in <a href="https://github.com/Nyxius-Labs/ai-reliability/tree/main/monitor/data">monitor/data</a>; status-page content belongs to the providers.</li>
+        </ul>
+      </details>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      <span>Data: public status pages · <a href="https://github.com/Nyxius-Labs/ai-reliability">code and data</a></span>
+      <span>Data: public status pages · <a href="https://github.com/Nyxius-Labs/ai-reliability">code and data</a> · research: <a href="https://github.com/Nyxius-Labs/ai-outages">what an outage costs developers</a></span>
       <span>A project of <a href="https://nyxius.io/">Nyx(ius) Labs</a></span>
     </div>
   </footer>
   <div class="tip" id="tip" role="status"></div>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

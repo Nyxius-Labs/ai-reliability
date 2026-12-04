@@ -99,6 +99,31 @@ def window_stats(rs, lo, hi, now, cov):
     )
 
 
+SEV = {"none": 1, "unknown": 1, "minor": 2, "major": 3, "critical": 4}
+
+
+def daily_strip(rs, now, cov, days=90):
+    """One cell per UTC day for the last `days` days: worst impact (0 none open .. 4 critical,
+    -1 before coverage), incidents started, hours open (overlaps not merged, capped)."""
+    end = now.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
+    out = []
+    for k in range(days, 0, -1):
+        a, b = end - timedelta(days=k), end - timedelta(days=k - 1)
+        if cov and b <= cov:
+            out.append([-1, 0, 0]); continue
+        w, n, h = 0, 0, 0.0
+        for r in rs:
+            st = P(r["start"]); en = P(r["end"]) if r.get("end") else now
+            en = min(en, st + timedelta(hours=CAP_HOURS))
+            if st < b and (en > a or (st >= a and en == st)):
+                w = max(w, SEV.get(r["impact"], 1))
+                if a <= st < b:
+                    n += 1
+                h += max(0.0, (min(en, b, now) - max(st, a)).total_seconds() / 3600)
+        out.append([w, n, round(min(h, 24), 1)])
+    return out
+
+
 def build(incidents, meta, missing, now):
     months = last_months(now, 24)
     cov = {m["id"]: (datetime.fromisoformat(m["coverage_start"]).replace(tzinfo=timezone.utc)
@@ -106,7 +131,7 @@ def build(incidents, meta, missing, now):
     scoped = [r for r in incidents if r.get("in_scope", True) and r.get("start")]
     views = {}
     for view, keep in (("api", lambda r: r["api_coding"]), ("all", lambda r: True)):
-        V = dict(monthly={}, last90={}, last365={}, heat={}, recent=[], latest={})
+        V = dict(monthly={}, last90={}, last365={}, heat={}, recent=[], latest={}, daily={})
         heat_all = [[0] * 24 for _ in range(7)]
         for m in meta:
             pid = m["id"]
@@ -135,6 +160,7 @@ def build(incidents, meta, missing, now):
                     h[st.weekday()][st.hour] += 1
                     heat_all[st.weekday()][st.hour] += 1
             V["heat"][pid] = h
+            V["daily"][pid] = daily_strip(rs, now, c)
             rs_sorted = sorted(rs, key=lambda r: r["start"], reverse=True)
             open_now = [r for r in rs_sorted if not r.get("end")]
             last = rs_sorted[0] if rs_sorted else None

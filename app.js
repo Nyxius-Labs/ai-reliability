@@ -185,7 +185,7 @@
   // ---------------------------------------------------------------- time to resolve
   function ttr() {
     const ps = providers().filter((p) => V().last365[p.id] && V().last365[p.id].ttr_median != null);
-    const W = 760, rowH = 30, L = 150, R = 110, T = 16, B = 40, H = T + B + rowH * ps.length;
+    const W = 560, rowH = 30, L = 118, R = 96, T = 16, B = 40, H = T + B + rowH * ps.length;
     const s = svg(W, H, "Time to resolve by status page, median and interquartile range");
     const lo = Math.log(0.1), hi = Math.log(200);
     const x = (h) => L + (Math.log(Math.max(0.1, Math.min(200, h))) - lo) / (hi - lo) * (W - L - R);
@@ -193,19 +193,19 @@
       el("line", { x1: x(v), x2: x(v), y1: T - 6, y2: H - B + 4, stroke: RULE }, s);
       text(s, x(v), H - B + 20, lab, { anchor: "middle" });
     }
-    text(s, L + (W - L - R) / 2, H - 6, "Hours from posted start to resolution (log scale)", { anchor: "middle", size: 13 });
+    text(s, L + (W - L - R) / 2, H - 6, "Posted duration (log scale)", { anchor: "middle", size: 13 });
     ps.forEach((p, i) => {
       const st = V().last365[p.id], cy = T + i * rowH + rowH / 2;
       text(s, L - 12, cy + 4, p.name, { anchor: "end", fill: INK, size: 13 });
       el("line", { x1: x(st.ttr_q1), x2: x(st.ttr_q3), y1: cy, y2: cy, stroke: MUTED, "stroke-width": 2 }, s);
       el("circle", { cx: x(st.ttr_median), cy, r: 4.5, fill: INK, stroke: "#000", "stroke-width": 2 }, s);
-      text(s, W - R + 12, cy + 4, `${fmtDur(st.ttr_median)} (n = ${st.n_resolved})`, { size: 12 });
+      text(s, W - R + 10, cy + 4, fmtDur(st.ttr_median), { size: 12, fill: INK });
       const hit = el("rect", { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent" }, s);
       hover(hit, `<b>${esc(p.name)}</b>, last 12 months<br>Median ${fmtDur(st.ttr_median)}<br>Middle half ${fmtDur(st.ttr_q1)} to ${fmtDur(st.ttr_q3)}<br>Longest ${fmtDur(st.longest)}<br><span class="m">${st.n_resolved} resolved incidents</span>`);
     });
     $("ttr").innerHTML = ""; $("ttr").appendChild(s);
     const cap = document.createElement("figcaption");
-    cap.textContent = "Pages with no resolved incidents in the window are left out. Providers differ in when they open and close incidents, so these are posted durations, not measured outage lengths.";
+    cap.textContent = "Posted durations, not measured outage lengths.";
     $("ttr").appendChild(cap);
   }
 
@@ -218,7 +218,7 @@
     }
     const id = sel.value || "_all";
     const h = V().heat[id];
-    const W = 760, L = 44, T = 10, cw = (W - L - 8) / 24, ch = 26, H = T + ch * 7 + 34;
+    const W = 560, L = 36, T = 10, cw = (W - L - 8) / 24, ch = 24, H = T + ch * 7 + 34;
     const s = svg(W, H, "Incident starts by day of week and hour, UTC");
     let max = 0; h.forEach((r) => r.forEach((v) => { max = Math.max(max, v); }));
     const shade = (v) => { if (!v) return "#0d0d0d"; const t = Math.sqrt(v / max); const g = Math.round(40 + t * 215); return `rgb(${g},${g},${g})`; };
@@ -233,23 +233,46 @@
     $("heat").innerHTML = ""; $("heat").appendChild(s);
     const total = h.flat().reduce((a, b) => a + b, 0);
     const cap = document.createElement("figcaption");
-    cap.textContent = `${total} incident starts. Brighter cells have more. Start times are when the provider posted or backdated the start, which can be after users first saw errors.`;
+    cap.textContent = `${total} incident starts. Brighter cells have more.`;
     $("heat").appendChild(cap);
   }
 
-  // ---------------------------------------------------------------- paper panel
-  function cost() {
-    const P = D.paper.values, live = D.paper.live || {};
-    const v = (k) => P[k].value;
-    $("cost").innerHTML = `
-      <p class="note" style="margin-top:0">Estimates from our paper <a href="https://github.com/Nyxius-Labs/ai-outages">When the Model Goes Down</a>, for Claude only. They come from public GitHub activity around Claude's own incidents and do not carry over to other providers.</p>
-      <div class="grid">
-        <div><p class="big">about 11%</p><p class="lbl">less code pushed by heavy Claude Code users during major or critical incidents affecting the API or Claude Code, relative to developers who use no AI tools (${v("effCHeavy")} log points, p = ${v("pCHeavy")}). Pre-registered test, ${v("cIncidents")} incidents, October 2025 to August 2026.</p></div>
-        <div><p class="big">no catch-up</p><p class="lbl">in the three hours after an incident (+${v("effCPost")} log points, p = ${v("pCPost").toFixed(2)}). Users of other AI tools show no drop (+${v("effCOther")}, adjusted p = ${v("holmCOther").toFixed(2)}).</p></div>
-        <div><p class="big">~${v("lostPerHour")}</p><p class="lbl">public Claude-tagged commits lost per fully covered incident hour in 2025, when they averaged ${v("meanTagged")} an hour. In the incident hour, tagged commits fell ${Math.abs(v("evZero"))}%.</p></div>
-        <div><p class="big">${live.hours_mc == null ? "n/a" : Math.round(live.hours_mc)} h</p><p class="lbl">with a major or critical Claude incident affecting the API or Claude Code open in the last 365 days, from the data on this page (${live.n_mc ?? "n/a"} incidents). This is the kind of incident the paper studies.</p></div>
-      </div>
-      <p class="note">The per-hour figure is from June to September 2025 (${num(v("lostTotal"))} tagged commits over four months, ${v("lostShareTotal")}% of the total) and cannot be updated: GitHub stopped publishing commit messages in October 2025. Public repositories are a small part of AI-assisted work, so these numbers are a floor, not the full cost. The <a href="https://github.com/Nyxius-Labs/ai-outages">paper and code</a> are public.</p>`;
+  // ---------------------------------------------------------------- 90-day strip (lead chart)
+  const SEVF = ["#141414", "#3f3f3f", "#7a7a7a", "#c4c4c4", "#ffffff"];
+  const SEVN = ["no incident", "incident, no impact posted", "minor", "major", "critical"];
+  function strip() {
+    const ps = providers(), days = 90;
+    const W = 1180, L = 128, R = 64, T = 22, rowH = 30, B = 30, H = T + rowH * ps.length + B;
+    const cw = (W - L - R) / days;
+    const s = svg(W, H, "Worst incident each day over the last 90 days, by status page");
+    const end = new Date(D.generated); end.setUTCHours(0, 0, 0, 0);
+    const dayOf = (k) => new Date(end.getTime() - (days - 1 - k) * 864e5);
+    text(s, W - R + 10, T - 8, "90 days", { size: 11 });
+    ps.forEach((p, i) => {
+      const row = (V().daily || {})[p.id] || [];
+      const y = T + i * rowH;
+      text(s, L - 12, y + rowH / 2 + 4, p.name, { anchor: "end", fill: INK, size: 13 });
+      let n = 0;
+      row.forEach(([w, ni, h], k) => {
+        n += ni;
+        const x = L + k * cw;
+        if (w < 0) { el("rect", { x: x + 0.75, y: y + 6, width: cw - 1.5, height: rowH - 12, fill: "none", stroke: "#1c1c1c", rx: 2 }, s); return; }
+        const r = el("rect", { x: x + 0.75, y: y + 5, width: cw - 1.5, height: rowH - 10, fill: SEVF[w], rx: 2 }, s);
+        const d = dayOf(k);
+        hover(r, `<b>${esc(p.name)}</b>, ${fmtDate(d.toISOString())}<br>${w === 0 ? "No incident open" : `Worst: ${SEVN[w]}${p.id === "openrouter" ? " (severity not published)" : ""}<br>${ni} started · ${h} h open`}`);
+      });
+      text(s, W - R + 10, y + rowH / 2 + 4, row.length && row[0][0] < 0 && row.every((c) => c[0] < 0) ? "" : String(n), { size: 13, fill: INK });
+    });
+    for (let k = 0; k < days; k++) {
+      const d = dayOf(k);
+      if (d.getUTCDate() === 1) {
+        const x = L + k * cw;
+        el("line", { x1: x, x2: x, y1: T + rowH * ps.length, y2: T + rowH * ps.length + 6, stroke: MUTED }, s);
+        text(s, x + 3, T + rowH * ps.length + 20, `${MON[d.getUTCMonth()]}`, { size: 12 });
+      }
+    }
+    text(s, W - R, T + rowH * ps.length + 20, "today", { size: 12, anchor: "end" });
+    $("strip").innerHTML = ""; $("strip").appendChild(s);
   }
 
   // ---------------------------------------------------------------- recent, sources
@@ -289,7 +312,7 @@
     $("viewnote").textContent = view === "api"
       ? "Incidents that affect the provider's API or coding product (for example the Claude API and Claude Code, the OpenAI API and Codex, GitHub Copilot). The rule for each page is listed under Sources."
       : "Every incident on each page, including chat apps and websites. GitHub and Google Cloud are limited to their AI products.";
-    nowCards(); league(); multiples("n"); multiples("h"); ttr(); heat(); recent();
+    strip(); nowCards(); league(); multiples("n"); multiples("h"); ttr(); heat(); recent();
   }
 
   function init(data) {
@@ -299,6 +322,7 @@
     document.querySelectorAll(".capH").forEach((e) => { e.textContent = D.cap_hours; });
     $("ncapped").textContent = D.n_capped;
     $("nzero").textContent = D.n_zero ?? 0;
+    legend("legend-s", [4, 3, 2, 1, 0].map((w) => ({ label: SEVN[w][0].toUpperCase() + SEVN[w].slice(1), css: SEVF[w] })).concat([{ label: "Before the page\u2019s coverage", css: "transparent;outline:1px solid #2a2a2a" }]));
     legend("legend-n", IMP.map((c) => ({ label: c.label, css: c.k === "unknown" ? HATCH_CSS : c.fill })));
     legend("legend-h", [{ label: "Major or critical open", css: INK }, { label: "Only minor, none or unpublished severity open", css: "#6b6b6b" }]);
     document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
@@ -306,7 +330,7 @@
       document.querySelectorAll("[data-view]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       drawView();
     }));
-    cost(); sourcesTable(); drawView();
+    sourcesTable(); drawView();
   }
 
   fetch("data.json", { cache: "no-cache" })
