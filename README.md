@@ -23,5 +23,5 @@ python3 monitor/check_site.py       # checks and a summary table
 Runs hourly from cron on the lab's VM:
 
 ```
-17 * * * * /home/darkmagician7star25002100/ext/ai-reliability/scripts/refresh.sh >> /home/darkmagician7star25002100/ext/ai-reliability/refresh.log 2>&1
+17 * * * * /path/to/ai-reliability/scripts/refresh.sh >> /path/to/ai-reliability/refresh.log 2>&1
 ```
