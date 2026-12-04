@@ -1,54 +1,55 @@
-/* AI Reliability page: draws every chart from data.json (built by monitor/build.py in
-   Nyxius-Labs/ai-outages). Plain JS and inline SVG, no libraries. Repo: Nyxius-Labs/ai-reliability. */
+/* AI Reliability dashboard: draws every panel from data.json (built hourly by monitor/build.py).
+   Plain JS and inline SVG, no libraries. Repo: Nyxius-Labs/ai-reliability. */
 (() => {
   const NS = "http://www.w3.org/2000/svg";
-  const INK = "#ffffff", MUTED = "#8c8c8c", GRID = "#3a3a3a", RULE = "#262626";
+  const INK = "#f2f2f2", MUTED = "#8c8c8c", RULE = "#1c1c1c";
   // Impact is ordered, so it uses one grey ramp: brighter = more severe.
-  const IMP = [
-    { k: "critical", label: "Critical", fill: "#ffffff" },
-    { k: "major", label: "Major", fill: "#b5b5b5" },
-    { k: "minor", label: "Minor", fill: "#6b6b6b" },
-    { k: "none", label: "None", fill: "#3a3a3a" },
-    { k: "unknown", label: "Not published", fill: "url(#hatch)" },
-  ];
+  const SEVF = ["#161616", "#3f3f3f", "#7a7a7a", "#c4c4c4", "#ffffff"];
+  const SEVN = ["no incident", "no impact posted", "minor", "major", "critical"];
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  let D = null, view = "api";
+  let D = null, view = "api", measure = "n", sortKey = "n", sortDir = -1;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const providers = () => D.providers.slice().sort((a, b) => a.name.localeCompare(b.name));
+  const V = () => D.views[view];
 
-  function el(tag, attrs = {}, parent) {
+  // ------------------------------------------------------------ helpers
+  function el(tag, attrs, parent) {
     const e = document.createElementNS(NS, tag);
-    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
     if (parent) parent.appendChild(e);
     return e;
   }
   function svg(w, h, label) {
-    const s = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": label, "font-family": "Source Serif 4, Georgia, serif" });
-    const defs = el("defs", {}, s);
-    const p = el("pattern", { id: "hatch", width: 4, height: 4, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
-    el("rect", { width: 4, height: 4, fill: "#000" }, p);
-    el("line", { x1: 0, y1: 0, x2: 0, y2: 4, stroke: MUTED, "stroke-width": 1.5 }, p);
-    return s;
+    return el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": label, "font-family": "JetBrains Mono, ui-monospace, monospace" });
   }
-  function text(parent, x, y, str, o = {}) {
-    const t = el("text", { x, y, "font-size": o.size || 12, fill: o.fill || MUTED, "text-anchor": o.anchor || "start" }, parent);
+  function text(parent, x, y, str, o) {
+    o = o || {};
+    const t = el("text", { x, y, "font-size": o.size || 11, fill: o.fill || MUTED, "text-anchor": o.anchor || "start" }, parent);
+    if (o.serif) t.setAttribute("font-family", "Source Serif 4, Georgia, serif");
     t.textContent = str;
     return t;
   }
-  const fmtMonth = (m) => { const [y, mo] = m.split("-"); return `${MON[+mo - 1]} ${y}`; };
   const fmtDate = (s) => { if (!s) return ""; const d = new Date(s); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+  const fmtShort = (s) => { const d = new Date(s); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+  const fmtMonth = (m) => { const [y, mo] = m.split("-"); return `${MON[+mo - 1]} ${y}`; };
   function fmtDur(h) {
     if (h == null) return "open";
-    if (h === 0) return "no duration posted";
+    if (h === 0) return "no duration";
     if (h < 1) return `${Math.max(1, Math.round(h * 60))} min`;
     if (h < 48) return `${h.toFixed(h < 10 ? 1 : 0)} h`;
-    return `${(h / 24).toFixed(1)} days`;
+    return `${(h / 24).toFixed(1)} d`;
   }
-  const pct = (x) => (x == null ? "n/a" : x === 0 ? "0%" : x < 0.001 ? "<0.1%" : `${(100 * x).toFixed(1)}%`);
+  function ago(iso) {
+    const h = (new Date(D.generated) - new Date(iso)) / 3.6e6;
+    if (h < 1) return `${Math.max(1, Math.round(h * 60))}m ago`;
+    if (h < 48) return `${Math.round(h)}h ago`;
+    const d = h / 24;
+    return d < 60 ? `${Math.round(d)}d ago` : `${Math.round(d / 30.4)}mo ago`;
+  }
   const num = (x) => (x == null ? "n/a" : x.toLocaleString("en-US"));
+  const sevLabel = (i) => (i === "unknown" ? "severity n/a" : i);
 
-  // ---------------------------------------------------------------- tooltip
   const tip = $("tip");
   function showTip(evt, html) {
     tip.innerHTML = html; tip.style.display = "block";
@@ -62,279 +63,196 @@
   function hover(node, html) {
     node.addEventListener("mousemove", (e) => showTip(e, html));
     node.addEventListener("mouseleave", hideTip);
-    node.style.cursor = "default";
   }
+  function legend(id, html) { $(id).innerHTML = html; }
+  const swatch = (css, label) => `<span><i style="background:${css}"></i>${label}</span>`;
 
-  const providers = () => D.providers.slice().sort((a, b) => a.name.localeCompare(b.name));
-  const V = () => D.views[view];
-
-  // ---------------------------------------------------------------- league table
-  let sortKey = "name", sortDir = 1;
-  function league() {
-    const cols = [
-      { k: "name", t: "Status page" },
-      { k: "n", t: "Incidents", num: true },
-      { k: "n_mc", t: "Major or critical", num: true },
-      { k: "hours", t: "Hours open", num: true },
-      { k: "share_mc", t: "Share of hours with major or critical open", num: true },
-      { k: "ttr_median", t: "Median time to resolve", num: true },
-    ];
-    const rows = providers().map((p) => ({ p, s: V().last90[p.id] }));
-    const val = (r, k) => (k === "name" ? r.p.name : r.s ? r.s[k] : null);
-    rows.sort((a, b) => {
-      const x = val(a, sortKey), y = val(b, sortKey);
-      if (x == null) return 1; if (y == null) return -1;
-      return (typeof x === "string" ? x.localeCompare(y) : x - y) * sortDir;
-    });
-    const t = $("league");
-    t.innerHTML = "<thead><tr>" + cols.map((c) => `<th class="${c.num ? "num" : ""}" data-k="${c.k}" aria-sort="${sortKey === c.k ? (sortDir > 0 ? "ascending" : "descending") : "none"}">${c.t}</th>`).join("") + "</tr></thead>";
-    const tb = document.createElement("tbody");
-    const notes = [];
-    for (const { p, s } of rows) {
-      const tr = document.createElement("tr");
-      if (!s) {
-        tr.innerHTML = `<td class="prov">${esc(p.name)}</td><td class="num dim" colspan="5">no data for this window</td>`;
-      } else {
-        const sevOk = s.severity_known && p.id !== "openrouter";
-        const short = s.window_days < 89 ? "*" : "";
-        if (short) notes.push(`${p.name}: since ${fmtDate(s.window_start)}`);
-        tr.innerHTML = `<td class="prov">${esc(p.name)}${short}</td>` +
-          `<td class="num">${num(s.n)}</td>` +
-          `<td class="num ${sevOk ? "" : "dim"}">${sevOk ? num(s.n_mc) : "n/a"}</td>` +
-          `<td class="num">${num(Math.round(s.hours))}</td>` +
-          `<td class="num ${sevOk ? "" : "dim"}">${sevOk ? pct(s.share_mc) : "n/a"}</td>` +
-          `<td class="num">${s.ttr_median == null ? "n/a" : fmtDur(s.ttr_median)}</td>`;
-      }
-      tb.appendChild(tr);
-    }
-    t.appendChild(tb);
-    t.querySelectorAll("th").forEach((th) => th.addEventListener("click", () => {
-      const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : (k === "name" ? 1 : -1); sortKey = k; league();
-    }));
-    $("leaguenote").textContent = (notes.length ? "* Coverage shorter than 90 days: " + notes.join("; ") + ". " : "") +
-      "n/a: the page publishes no severity (OpenRouter), or there were no resolved incidents.";
-  }
-
-  // ---------------------------------------------------------------- small multiples
-  function legend(id, items) {
-    $(id).innerHTML = items.map((i) => `<span><i style="background:${i.css}"></i>${i.label}</span>`).join("");
-  }
-  const HATCH_CSS = `repeating-linear-gradient(45deg, ${MUTED} 0 1.5px, #000 1.5px 4px)`;
-
-  function multiples(kind) {
-    const box = $(kind === "n" ? "mult-n" : "mult-h");
-    box.innerHTML = "";
-    const months = D.months;
-    const W = 260, H = 118, L = 30, R = 6, T = 10, B = 22;
-    const pw = W - L - R, ph = H - T - B, bw = pw / months.length;
-    let max = 0;
-    const series = {};
-    for (const p of providers()) {
-      const m = V().monthly[p.id];
-      const tot = months.map((_, i) => kind === "n"
-        ? (m.covered[i] == null ? null : IMP.reduce((a, c) => a + (m[c.k][i] || 0), 0))
-        : m.hours[i]);
-      series[p.id] = tot;
-      for (const v of tot) if (v != null) max = Math.max(max, v);
-    }
-    const nice = (x) => { if (x <= 5) return 5; const e = Math.pow(10, Math.floor(Math.log10(x))); for (const f of [1, 2, 2.5, 5, 10]) if (f * e >= x) return f * e; return x; };
-    max = nice(max || 1);
-    const y = (v) => T + ph - (v / max) * ph;
-    for (const p of providers()) {
-      const m = V().monthly[p.id];
-      const fig = document.createElement("figure");
-      const last12 = series[p.id].slice(-12);
-      const has = last12.filter((v) => v != null);
-      const sum = has.reduce((a, b) => a + b, 0);
-      fig.innerHTML = `<p class="mt">${esc(p.name)}</p><p class="ms">${has.length ? (kind === "n" ? `${num(sum)} incidents` : `${num(Math.round(sum))} hours`) + (has.length < 12 ? ` in ${has.length} months with data` : " in the last 12 months") : "no data"}</p>`;
-      const s = svg(W, H, `${p.name}: ${kind === "n" ? "incidents" : "hours with an open incident"} per month`);
-      for (const g of [0, max / 2, max]) {
-        el("line", { x1: L, x2: W - R, y1: y(g), y2: y(g), stroke: g === 0 ? GRID : RULE, "stroke-width": 1 }, s);
-        text(s, L - 5, y(g) + 4, String(g), { anchor: "end", size: 11 });
-      }
-      months.forEach((mo, i) => {
-        const x = L + i * bw + 1, w = Math.max(1, bw - 2);
-        if (mo.endsWith("-01") || i === 0) text(s, x, H - 6, i === 0 && !mo.endsWith("-01") ? MON[+mo.slice(5) - 1] + " " + mo.slice(2, 4) : mo.slice(0, 4), { size: 10.5 });
-        if (m.covered[i] == null) {
-          el("line", { x1: x, x2: x + w, y1: y(0) - 1, y2: y(0) - 1, stroke: GRID, "stroke-dasharray": "1 2" }, s);
-          const hit = el("rect", { x: L + i * bw, y: T, width: bw, height: ph, fill: "transparent" }, s);
-          hover(hit, `<b>${fmtMonth(mo)}</b><br><span class="m">before this page's coverage starts</span>`);
-          return;
-        }
-        let yy = y(0);
-        const parts = kind === "n"
-          ? IMP.slice().reverse().map((c) => ({ v: m[c.k][i] || 0, fill: c.fill, label: c.label }))
-          : [{ v: Math.max(0, (m.hours[i] || 0) - (m.hours_mc[i] || 0)), fill: "#6b6b6b", label: "Other" }, { v: m.hours_mc[i] || 0, fill: INK, label: "Major or critical" }];
-        for (const pt of parts) {
-          if (!pt.v) continue;
-          const hgt = (pt.v / max) * ph;
-          el("rect", { x, y: yy - hgt, width: w, height: Math.max(hgt - (hgt > 3 ? 1 : 0), 0.8), fill: pt.fill }, s);
-          yy -= hgt;
-        }
-        const hit = el("rect", { x: L + i * bw, y: T, width: bw, height: ph, fill: "transparent" }, s);
-        const html = kind === "n"
-          ? `<b>${esc(p.name)}, ${fmtMonth(mo)}</b><br>${IMP.filter((c) => m[c.k][i]).map((c) => `${c.label}: ${m[c.k][i]}`).join("<br>") || "No incidents"}` + (m.covered[i] < 1 ? `<br><span class="m">coverage starts during this month</span>` : "")
-          : `<b>${esc(p.name)}, ${fmtMonth(mo)}</b><br>${(m.hours[i] || 0).toFixed(1)} hours with an incident open<br>${(m.hours_mc[i] || 0).toFixed(1)} with a major or critical one`;
-        hover(hit, html);
-      });
-      fig.appendChild(s);
-      box.appendChild(fig);
-    }
-  }
-
-  // ---------------------------------------------------------------- time to resolve
-  function ttr() {
-    const ps = providers().filter((p) => V().last365[p.id] && V().last365[p.id].ttr_median != null);
-    const W = 560, rowH = 30, L = 118, R = 96, T = 16, B = 40, H = T + B + rowH * ps.length;
-    const s = svg(W, H, "Time to resolve by status page, median and interquartile range");
-    const lo = Math.log(0.1), hi = Math.log(200);
-    const x = (h) => L + (Math.log(Math.max(0.1, Math.min(200, h))) - lo) / (hi - lo) * (W - L - R);
-    for (const [v, lab] of [[0.25, "15 min"], [1, "1 h"], [4, "4 h"], [24, "1 day"], [96, "4 days"]]) {
-      el("line", { x1: x(v), x2: x(v), y1: T - 6, y2: H - B + 4, stroke: RULE }, s);
-      text(s, x(v), H - B + 20, lab, { anchor: "middle" });
-    }
-    text(s, L + (W - L - R) / 2, H - 6, "Posted duration (log scale)", { anchor: "middle", size: 13 });
-    ps.forEach((p, i) => {
-      const st = V().last365[p.id], cy = T + i * rowH + rowH / 2;
-      text(s, L - 12, cy + 4, p.name, { anchor: "end", fill: INK, size: 13 });
-      el("line", { x1: x(st.ttr_q1), x2: x(st.ttr_q3), y1: cy, y2: cy, stroke: MUTED, "stroke-width": 2 }, s);
-      el("circle", { cx: x(st.ttr_median), cy, r: 4.5, fill: INK, stroke: "#000", "stroke-width": 2 }, s);
-      text(s, W - R + 10, cy + 4, fmtDur(st.ttr_median), { size: 12, fill: INK });
-      const hit = el("rect", { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent" }, s);
-      hover(hit, `<b>${esc(p.name)}</b>, last 12 months<br>Median ${fmtDur(st.ttr_median)}<br>Middle half ${fmtDur(st.ttr_q1)} to ${fmtDur(st.ttr_q3)}<br>Longest ${fmtDur(st.longest)}<br><span class="m">${st.n_resolved} resolved incidents</span>`);
-    });
-    $("ttr").innerHTML = ""; $("ttr").appendChild(s);
-    const cap = document.createElement("figcaption");
-    cap.textContent = "Posted durations, not measured outage lengths.";
-    $("ttr").appendChild(cap);
-  }
-
-  // ---------------------------------------------------------------- heatmap
-  function heat() {
-    const sel = $("heatsel");
-    if (!sel.options.length) {
-      sel.innerHTML = `<option value="_all">All pages</option>` + providers().map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
-      sel.addEventListener("change", heat);
-    }
-    const id = sel.value || "_all";
-    const h = V().heat[id];
-    const W = 560, L = 36, T = 10, cw = (W - L - 8) / 24, ch = 24, H = T + ch * 7 + 34;
-    const s = svg(W, H, "Incident starts by day of week and hour, UTC");
-    let max = 0; h.forEach((r) => r.forEach((v) => { max = Math.max(max, v); }));
-    const shade = (v) => { if (!v) return "#0d0d0d"; const t = Math.sqrt(v / max); const g = Math.round(40 + t * 215); return `rgb(${g},${g},${g})`; };
-    h.forEach((row, d) => {
-      text(s, L - 8, T + d * ch + ch / 2 + 4, DAYS[d], { anchor: "end" });
-      row.forEach((v, hr) => {
-        const r = el("rect", { x: L + hr * cw + 1, y: T + d * ch + 1, width: cw - 2, height: ch - 2, fill: shade(v), rx: 1 }, s);
-        hover(r, `<b>${DAYS[d]} ${String(hr).padStart(2, "0")}:00 to ${String(hr + 1).padStart(2, "0")}:00 UTC</b><br>${v} incident${v === 1 ? "" : "s"} started`);
-      });
-    });
-    for (let hr = 0; hr < 24; hr += 3) text(s, L + hr * cw + cw / 2, T + 7 * ch + 18, String(hr).padStart(2, "0"), { anchor: "middle" });
-    $("heat").innerHTML = ""; $("heat").appendChild(s);
-    const total = h.flat().reduce((a, b) => a + b, 0);
-    const cap = document.createElement("figcaption");
-    cap.textContent = `${total} incident starts. Brighter cells have more.`;
-    $("heat").appendChild(cap);
-  }
-
-  // ---------------------------------------------------------------- 90-day strip (lead chart)
-  const SEVF = ["#141414", "#3f3f3f", "#7a7a7a", "#c4c4c4", "#ffffff"];
-  const SEVN = ["no incident", "incident, no impact posted", "minor", "major", "critical"];
+  // ------------------------------------------------------------ 90-day strip
   function strip() {
     const ps = providers(), days = 90;
-    const W = 1180, L = 128, R = 64, T = 22, rowH = 30, B = 30, H = T + rowH * ps.length + B;
-    const cw = (W - L - R) / days;
+    const W = 860, L = 112, R = 34, T = 4, rowH = 22, B = 20, H = T + rowH * ps.length + B;
+    const cw = (W - L - R) / days, base = T + rowH * ps.length;
     const s = svg(W, H, "Worst incident each day over the last 90 days, by status page");
     const end = new Date(D.generated); end.setUTCHours(0, 0, 0, 0);
     const dayOf = (k) => new Date(end.getTime() - (days - 1 - k) * 864e5);
-    text(s, W - R + 10, T - 8, "90 days", { size: 11 });
     ps.forEach((p, i) => {
       const row = (V().daily || {})[p.id] || [];
       const y = T + i * rowH;
-      text(s, L - 12, y + rowH / 2 + 4, p.name, { anchor: "end", fill: INK, size: 13 });
-      let n = 0;
+      text(s, L - 10, y + rowH / 2 + 4, p.name, { anchor: "end", fill: INK, size: 12.5, serif: true });
+      let n = 0, covered = false;
       row.forEach(([w, ni, h], k) => {
-        n += ni;
         const x = L + k * cw;
-        if (w < 0) { el("rect", { x: x + 0.75, y: y + 6, width: cw - 1.5, height: rowH - 12, fill: "none", stroke: "#1c1c1c", rx: 2 }, s); return; }
-        const r = el("rect", { x: x + 0.75, y: y + 5, width: cw - 1.5, height: rowH - 10, fill: SEVF[w], rx: 2 }, s);
-        const d = dayOf(k);
-        hover(r, `<b>${esc(p.name)}</b>, ${fmtDate(d.toISOString())}<br>${w === 0 ? "No incident open" : `Worst: ${SEVN[w]}${p.id === "openrouter" ? " (severity not published)" : ""}<br>${ni} started · ${h} h open`}`);
+        if (w < 0) { el("rect", { x: x + 0.6, y: y + 5, width: cw - 1.2, height: rowH - 10, fill: "none", stroke: "#1e1e1e", rx: 1.5 }, s); return; }
+        covered = true; n += ni;
+        const r = el("rect", { x: x + 0.6, y: y + 4, width: cw - 1.2, height: rowH - 8, fill: SEVF[w], rx: 1.5 }, s);
+        hover(r, `<b>${esc(p.name)}</b> · ${fmtDate(dayOf(k).toISOString())}<br>` +
+          (w === 0 ? "No incident open" : `Worst: ${SEVN[w]}${p.id === "openrouter" ? " (severity not published)" : ""}<br>${ni} started · ${h} h open`));
       });
-      text(s, W - R + 10, y + rowH / 2 + 4, row.length && row[0][0] < 0 && row.every((c) => c[0] < 0) ? "" : String(n), { size: 13, fill: INK });
+      text(s, W - R + 8, y + rowH / 2 + 4, covered ? String(n) : "", { fill: INK });
     });
+    text(s, W - R + 8, base + 14, "total", {});
     for (let k = 0; k < days; k++) {
-      const d = dayOf(k);
-      if (d.getUTCDate() === 1) {
-        const x = L + k * cw;
-        el("line", { x1: x, x2: x, y1: T + rowH * ps.length, y2: T + rowH * ps.length + 6, stroke: MUTED }, s);
-        text(s, x + 3, T + rowH * ps.length + 20, `${MON[d.getUTCMonth()]}`, { size: 12 });
+      const d = dayOf(k), x = L + k * cw;
+      if (d.getUTCDate() === 1 && x < W - R - 30) {
+        el("line", { x1: x, x2: x, y1: base, y2: base + 5, stroke: MUTED }, s);
+        text(s, x + 3, base + 14, MON[d.getUTCMonth()], {});
       }
     }
-    text(s, W - R, T + rowH * ps.length + 20, "today", { size: 12, anchor: "end" });
-    $("strip").innerHTML = ""; $("strip").appendChild(s);
+    $("strip").replaceChildren(s);
   }
 
-  // ---------------------------------------------------------------- recent, sources
-  function recent() {
+  // ------------------------------------------------------------ provider table
+  function provTable() {
+    const L = V().latest || {}, S = V().last90;
+    const rows = providers().map((p) => {
+      const s = S[p.id], x = L[p.id] || { open: [], last: null };
+      return { p, s, x, open: x.open.length, name: p.name, n: s ? s.n : null, n_mc: s && s.severity_known && p.id !== "openrouter" ? s.n_mc : null,
+               hours: s ? s.hours : null, ttr: s ? s.ttr_median : null, last: x.open.length ? Infinity : (x.last ? +new Date(x.last.s) : 0) };
+    });
+    rows.sort((a, b) => {
+      const u = a[sortKey], v = b[sortKey];
+      if (u == null) return 1; if (v == null) return -1;
+      return (typeof u === "string" ? u.localeCompare(v) : u - v) * sortDir;
+    });
+    const cols = [["name", "Provider", ""], ["last", "Status", ""], ["n", "Inc.", "num"], ["n_mc", "Maj/crit", "num"], ["hours", "Hours", "num"], ["ttr", "Median fix", "num"]];
+    const t = $("prov");
+    t.innerHTML = "<thead><tr>" + cols.map(([k, lab, c]) => `<th class="${c}" data-k="${k}" aria-sort="${sortKey === k ? (sortDir > 0 ? "ascending" : "descending") : "none"}">${lab}</th>`).join("") + "</tr></thead><tbody>" +
+      rows.map((r) => {
+        const st = r.open ? `${r.open} open` : (r.x.last ? `last ${ago(r.x.last.s)}` : "none");
+        const short = r.s && r.s.window_days < 89 ? `<span title="Coverage since ${fmtDate(r.s.window_start)}">*</span>` : "";
+        return `<tr data-id="${r.p.id}"><td><span class="st${r.open ? " open" : ""}"></span>${esc(r.name)}${short}</td>` +
+          `<td class="now${r.open ? " open" : ""}">${st}</td>` +
+          `<td class="num">${num(r.n)}</td><td class="num${r.n_mc == null ? " dim" : ""}">${r.n_mc == null ? "n/a" : num(r.n_mc)}</td>` +
+          `<td class="num">${r.hours == null ? "n/a" : num(Math.round(r.hours))}</td><td class="num">${r.ttr == null ? "n/a" : fmtDur(r.ttr)}</td></tr>`;
+      }).join("") + "</tbody>";
+    t.querySelectorAll("th").forEach((th) => th.addEventListener("click", () => {
+      const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : (k === "name" ? 1 : -1); sortKey = k; provTable();
+    }));
+    t.querySelectorAll("tbody tr").forEach((tr) => {
+      const r = rows.find((q) => q.p.id === tr.dataset.id);
+      const show = r.open ? r.x.open[0] : r.x.last;
+      if (show) hover(tr, `<b>${esc(r.name)}</b>${r.open ? " · open now" : ""}<br>${esc(show.t)}<br><span class="m">${fmtDate(show.s)} · ${sevLabel(show.i)}</span>`);
+    });
+  }
+
+  // ------------------------------------------------------------ provider x month / hour matrix
+  function matrix() {
+    const ps = providers();
+    const isT = measure === "t";
+    const cols = isT ? Array.from({ length: 24 }, (_, i) => i) : D.months;
+    const W = 620, L = 112, R = 6, T = 4, rowH = 20, B = 20, H = T + rowH * ps.length + B;
+    const cw = (W - L - R) / cols.length, base = T + rowH * ps.length;
+    const s = svg(W, H, isT ? "Incident starts by hour of day and provider" : "Incidents per month by provider");
+    const val = (p, j) => {
+      if (isT) { const h = V().heat[p.id]; return h ? h.reduce((a, row) => a + row[j], 0) : 0; }
+      const m = V().monthly[p.id];
+      if (m.covered[j] == null) return null;
+      return measure === "n" ? ["none", "minor", "major", "critical", "unknown"].reduce((a, k) => a + (m[k][j] || 0), 0) : m.hours[j];
+    };
+    let max = 0;
+    ps.forEach((p) => cols.forEach((_, j) => { const v = val(p, j); if (v != null) max = Math.max(max, v); }));
+    const shade = (v) => { if (!v) return "#141414"; const t = Math.sqrt(v / max); const g = Math.round(55 + t * 200); return `rgb(${g},${g},${g})`; };
+    ps.forEach((p, i) => {
+      const y = T + i * rowH;
+      text(s, L - 10, y + rowH / 2 + 4, p.name, { anchor: "end", fill: INK, size: 12.5, serif: true });
+      cols.forEach((c, j) => {
+        const v = val(p, j), x = L + j * cw;
+        if (v == null) { el("rect", { x: x + 0.8, y: y + 3, width: cw - 1.6, height: rowH - 6, fill: "none", stroke: "#1e1e1e", rx: 1.5 }, s); return; }
+        const r = el("rect", { x: x + 0.8, y: y + 2.5, width: cw - 1.6, height: rowH - 5, fill: shade(v), rx: 1.5 }, s);
+        let html;
+        if (isT) html = `<b>${esc(p.name)}</b> · ${String(c).padStart(2, "0")}:00–${String(c + 1).padStart(2, "0")}:00 UTC<br>${v} incident${v === 1 ? "" : "s"} started, last 12 months`;
+        else {
+          const m = V().monthly[p.id];
+          html = measure === "n"
+            ? `<b>${esc(p.name)}</b> · ${fmtMonth(c)}<br>${v} incident${v === 1 ? "" : "s"}<br><span class="m">critical ${m.critical[j]} · major ${m.major[j]} · minor ${m.minor[j]}${m.unknown[j] ? ` · n/a ${m.unknown[j]}` : ""}</span>`
+            : `<b>${esc(p.name)}</b> · ${fmtMonth(c)}<br>${fmtDur(v)} with an incident open<br><span class="m">major or critical: ${fmtDur(m.hours_mc[j])}</span>`;
+          if (m.covered[j] < 1) html += `<br><span class="m">page covers part of this month</span>`;
+        }
+        hover(r, html);
+      });
+    });
+    cols.forEach((c, j) => {
+      const x = L + j * cw + cw / 2;
+      if (isT) { if (j % 3 === 0) text(s, x, base + 14, String(c).padStart(2, "0"), { anchor: "middle" }); return; }
+      const mo = +c.slice(5, 7);
+      if (mo % 3 === 1) text(s, x, base + 14, mo === 1 ? c.slice(0, 4) : MON[mo - 1], { anchor: "middle", fill: mo === 1 ? INK : MUTED });
+    });
+    $("month").replaceChildren(s);
+    $("mtitle").textContent = isT ? "When incidents start (UTC, 12 months)" : measure === "n" ? "Incidents per month" : "Hours with an incident open, per month";
+    const unit = isT ? "starts" : measure === "n" ? "incidents" : "hours";
+    legend("legend-m", `<span>0</span><span class="ramp" style="background:linear-gradient(90deg,#373737,#fff)"></span><span>${num(Math.round(max))} ${unit}</span>` +
+      (isT ? "" : swatch("transparent;outline:1px solid #2a2a2a", "before coverage")));
+  }
+
+  // ------------------------------------------------------------ time to resolve
+  function ttr() {
+    const ps = providers().filter((p) => V().last365[p.id] && V().last365[p.id].ttr_median != null);
+    const W = 340, rowH = 21, L = 96, R = 44, T = 4, B = 22, H = T + B + rowH * ps.length;
+    const s = svg(W, H, "Time to resolve by status page, median and middle half");
+    const lo = Math.log(0.1), hi = Math.log(100);
+    const x = (h) => L + (Math.log(Math.max(0.1, Math.min(100, h))) - lo) / (hi - lo) * (W - L - R);
+    for (const [v, lab] of [[0.25, "15m"], [1, "1h"], [4, "4h"], [24, "1d"]]) {
+      el("line", { x1: x(v), x2: x(v), y1: T, y2: H - B + 3, stroke: RULE }, s);
+      text(s, x(v), H - B + 15, lab, { anchor: "middle" });
+    }
+    ps.forEach((p, i) => {
+      const st = V().last365[p.id], cy = T + i * rowH + rowH / 2;
+      text(s, L - 8, cy + 4, p.name, { anchor: "end", fill: INK, size: 12, serif: true });
+      el("line", { x1: x(st.ttr_q1), x2: x(st.ttr_q3), y1: cy, y2: cy, stroke: "#6b6b6b", "stroke-width": 3, "stroke-linecap": "round" }, s);
+      el("circle", { cx: x(st.ttr_median), cy, r: 4, fill: INK, stroke: "#070707", "stroke-width": 2 }, s);
+      text(s, W - R + 6, cy + 4, fmtDur(st.ttr_median), { fill: INK });
+      const hit = el("rect", { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent" }, s);
+      hover(hit, `<b>${esc(p.name)}</b>, last 12 months<br>Median ${fmtDur(st.ttr_median)}<br>Middle half ${fmtDur(st.ttr_q1)} to ${fmtDur(st.ttr_q3)}<br><span class="m">${st.n_resolved} resolved · posted durations</span>`);
+    });
+    $("ttr").replaceChildren(s);
+  }
+
+  // ------------------------------------------------------------ feed
+  function feed() {
     const names = Object.fromEntries(D.providers.map((p) => [p.id, p.name]));
-    $("recent").innerHTML = V().recent.slice(0, 15).map((r) =>
-      `<li><span class="when">${fmtDate(r.s)}</span><span class="who">${esc(names[r.p])}</span>` +
-      `<span><a href="${esc(r.u)}">${esc(r.t)}</a><span class="imp ${r.i}">${r.i === "unknown" ? "severity n/a" : r.i}</span> <span class="note mono">${fmtDur(r.d)}</span></span></li>`).join("");
+    $("feed").innerHTML = V().recent.map((r) =>
+      `<li><span class="w">${fmtShort(r.s)} · ${esc(names[r.p])} · <span class="imp ${r.i}">${sevLabel(r.i)}</span> · ${r.e ? fmtDur(r.d) : "open"}</span><a href="${esc(r.u)}">${esc(r.t)}</a></li>`).join("");
   }
-  function ago(iso) {
-    const h = (new Date(D.generated) - new Date(iso)) / 3.6e6;
-    if (h < 1) return `${Math.max(1, Math.round(h * 60))} min ago`;
-    if (h < 48) return `${Math.round(h)} h ago`;
-    const d = h / 24;
-    return d < 60 ? `${Math.round(d)} days ago` : `${Math.round(d / 30.4)} months ago`;
-  }
-  function nowCards() {
-    const L = V().latest || {};
-    $("nowgrid").innerHTML = providers().map((p) => {
-      const x = L[p.id] || { open: [], last: null };
-      const open = x.open.length > 0;
-      const state = open ? `${x.open.length} open incident${x.open.length > 1 ? "s" : ""}` : (p.ok === false ? "feed unavailable, stored data" : "no open incident");
-      const show = open ? x.open[0] : x.last;
-      const line = show
-        ? `${open ? "" : `Last: ${ago(show.s)}`}${open ? `Since ${ago(show.s)}` : ""}<span class="imp ${show.i}">${show.i === "unknown" ? "severity n/a" : show.i}</span><br><a href="${esc(show.u)}">${esc(show.t)}</a>`
-        : "No incidents in the data";
-      return `<div class="card${open ? " open" : ""}"><div class="top"><span class="st" aria-hidden="true"></span>${esc(p.name)}</div><div class="state">${state}</div><div class="last">${line}</div></div>`;
-    }).join("");
-  }
-  function sourcesTable() {
-    $("srctable").innerHTML = "<thead><tr><th>Page</th><th>Severity</th><th>API or coding product</th><th>Coverage from</th></tr></thead><tbody>" +
-      providers().map((p) => `<tr><td class="prov"><a href="${esc(p.url)}">${esc(p.name)}</a><br><span class="note">${esc(p.product)}</span>${p.ok === false ? `<br><span class="err">last fetch failed; showing stored data</span>` : ""}</td><td>${esc(p.definition)}</td><td>${esc(p.api_rule)}</td><td class="num">${fmtDate(p.coverage_start)}</td></tr>`).join("") + "</tbody>";
+
+  // ------------------------------------------------------------ about dialog
+  function about() {
+    $("viewnote").textContent = view === "api"
+      ? "Showing incidents that affect each provider's API or coding product (for example the Claude API and Claude Code, the OpenAI API and Codex, GitHub Copilot). The rule for each page is in the table below."
+      : "Showing every incident on each page, including chat apps and websites. GitHub and Google Cloud are limited to their AI products.";
+    $("srctable").innerHTML = "<thead><tr><th>Page</th><th>Severity</th><th>API or coding product</th><th>Since</th></tr></thead><tbody>" +
+      providers().map((p) => `<tr><td><a href="${esc(p.url)}">${esc(p.name)}</a><br><span class="note">${esc(p.product)}</span>${p.ok === false ? `<br><span class="err">last fetch failed; stored data</span>` : ""}</td><td>${esc(p.definition)}</td><td>${esc(p.api_rule)}</td><td class="num">${fmtDate(p.coverage_start)}</td></tr>`).join("") + "</tbody>";
     $("missing").innerHTML = D.missing.map((m) => `<li><a href="${esc(m.url)}">${esc(m.name)}</a>: ${esc(m.reason)}</li>`).join("");
   }
 
-  function drawView() {
-    $("viewnote").textContent = view === "api"
-      ? "Incidents that affect the provider's API or coding product (for example the Claude API and Claude Code, the OpenAI API and Codex, GitHub Copilot). The rule for each page is listed under Sources."
-      : "Every incident on each page, including chat apps and websites. GitHub and Google Cloud are limited to their AI products.";
-    strip(); nowCards(); league(); multiples("n"); multiples("h"); ttr(); heat(); recent();
-  }
+  function drawView() { strip(); provTable(); matrix(); ttr(); feed(); about(); }
 
   function init(data) {
     D = data;
     const g = new Date(D.generated);
-    $("updated").textContent = `Updated ${fmtDate(D.generated)}, ${String(g.getUTCHours()).padStart(2, "0")}:${String(g.getUTCMinutes()).padStart(2, "0")} UTC · ${num(D.n_incidents)} incidents from ${D.providers.length} status pages`;
+    $("updated").textContent = `updated ${fmtDate(D.generated)} ${String(g.getUTCHours()).padStart(2, "0")}:${String(g.getUTCMinutes()).padStart(2, "0")} UTC · ${D.providers.length} providers`;
     document.querySelectorAll(".capH").forEach((e) => { e.textContent = D.cap_hours; });
     $("ncapped").textContent = D.n_capped;
     $("nzero").textContent = D.n_zero ?? 0;
-    legend("legend-s", [4, 3, 2, 1, 0].map((w) => ({ label: SEVN[w][0].toUpperCase() + SEVN[w].slice(1), css: SEVF[w] })).concat([{ label: "Before the page\u2019s coverage", css: "transparent;outline:1px solid #2a2a2a" }]));
-    legend("legend-n", IMP.map((c) => ({ label: c.label, css: c.k === "unknown" ? HATCH_CSS : c.fill })));
-    legend("legend-h", [{ label: "Major or critical open", css: INK }, { label: "Only minor, none or unpublished severity open", css: "#6b6b6b" }]);
+    legend("legend-s", [4, 3, 2, 1].map((w) => swatch(SEVF[w], SEVN[w])).join("") + swatch(SEVF[0], "none"));
     document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
       view = b.dataset.view;
       document.querySelectorAll("[data-view]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       drawView();
     }));
-    sourcesTable(); drawView();
+    document.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => {
+      measure = b.dataset.m;
+      document.querySelectorAll("[data-m]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      matrix();
+    }));
+    const dlg = $("about");
+    for (const id of ["aboutbtn", "aboutbtn2"]) $(id).addEventListener("click", () => dlg.showModal());
+    $("aboutclose").addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    drawView();
   }
 
   fetch("data.json", { cache: "no-cache" })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(init)
-    .catch((e) => { $("updated").textContent = `Could not load data.json (${e.message}).`; });
+    .catch((e) => { $("updated").textContent = `could not load data (${e.message})`; console.error(e); });
 })();
