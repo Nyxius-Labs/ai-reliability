@@ -1,0 +1,4 @@
+monitor/data/raw/
+monitor/site/
+__pycache__/
+refresh.log

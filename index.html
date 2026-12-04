@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Reliability | Nyx(ius) Labs</title>
+  <meta name="description" content="Incidents and downtime posted on the public status pages of AI providers, updated daily." />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,200..700;1,8..60,200..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="post.css" />
+  <style>
+    .post.wide { max-width: 860px; }
+    .toggle { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; font-size: 15px; }
+    .toggle button, .chip {
+      font: inherit; color: var(--muted); background: none; border: 1px solid #3a3a3a;
+      padding: 5px 12px; cursor: pointer; border-radius: 2px;
+    }
+    .toggle button[aria-pressed="true"], .chip[aria-pressed="true"] { color: #000; background: #fff; border-color: #fff; }
+    .toggle .lab { color: var(--muted); align-self: center; margin-right: 4px; }
+    .note { color: var(--muted); font-size: 15px; line-height: 1.5; }
+    .multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px 28px; margin: 20px 0 8px; }
+    .multiples figure { margin: 0; }
+    .multiples .mt { font-size: 15px; margin: 0 0 2px; }
+    .multiples .ms { font-size: 13px; color: var(--muted); margin: 0 0 4px; font-variant-numeric: tabular-nums; }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; color: #cfcfcf; margin: 10px 0 0; }
+    .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+    .post table.league th { cursor: pointer; white-space: nowrap; }
+    .post table.league th[aria-sort]::after { content: " ↕"; color: #555; }
+    .post table.league td.dim { color: var(--muted); }
+    .post table td.prov { white-space: nowrap; }
+    .tip {
+      position: fixed; pointer-events: none; z-index: 20; background: #111; border: 1px solid #3a3a3a;
+      color: #fff; font-size: 14px; line-height: 1.4; padding: 8px 10px; max-width: 280px; display: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .tip b { font-weight: 600; }
+    .tip .m { color: var(--muted); }
+    .cost { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 22px 0 10px; margin: 28px 0; }
+    .cost .big { font-size: clamp(34px, 4vw, 48px); font-weight: 300; line-height: 1.05; margin: 0; }
+    .cost .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px 32px; margin: 8px 0 18px; }
+    .cost .lbl { color: #cfcfcf; font-size: 15px; margin: 6px 0 0; line-height: 1.45; }
+    .recent li { margin: 0 0 10px; }
+    .recent .when { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 15px; }
+    .imp { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .imp.major, .imp.critical { color: #fff; }
+    select { font: inherit; font-size: 15px; background: #000; color: #fff; border: 1px solid #3a3a3a; padding: 4px 8px; }
+    .err { color: #fff; border-left: 2px solid #fff; padding-left: 12px; }
+  </style>
+</head>
+<body class="split">
+  <canvas id="ising" aria-hidden="true"></canvas>
+  <main class="post wide">
+    <div class="home-mark">
+      <a class="home" href="https://nyxius.io/">Nyx(ius) Labs</a>
+      <svg class="underline" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+        <path pathLength="1" d="M0,10 C30,9 60,7 95,8 C125,9 140,15 165,13 C185,11 190,4 205,5 C222,6 218,16 232,15 C250,13 275,6 300,4" />
+      </svg>
+    </div>
+
+    <h1 class="post-title">AI Reliability</h1>
+    <p class="post-sub">Incidents and downtime that AI providers post on their public status pages, updated daily.</p>
+    <p class="byline"><span id="updated">Loading data…</span> · <a href="https://nyxius.io/blog/ai-outages/">Why outages matter</a> · <a href="https://github.com/Nyxius-Labs/ai-reliability">Data and code</a></p>
+
+    <div class="notclaim">
+      <p><strong>Read this before comparing providers.</strong> Every number here comes from what each provider chose to post. Providers decide what counts as an incident, when to open and close it, and how severe it is, and they use different status-page tools with different severity scales (see <a href="#sources">Sources and definitions</a>). A provider that posts small problems openly will show more incidents than one that posts only large ones. These counts describe status-page reporting, not measured uptime, so they do not support a ranking of providers. Some pages publish only recent incidents; months before a page's coverage starts are left blank, not counted as zero.</p>
+    </div>
+
+    <div class="toggle" role="group" aria-label="Which incidents">
+      <span class="lab">Show</span>
+      <button type="button" data-view="api" aria-pressed="true">API and coding products</button>
+      <button type="button" data-view="all" aria-pressed="false">All incidents</button>
+    </div>
+    <p class="note" id="viewnote"></p>
+
+    <h2>Last 90 days</h2>
+    <p>One row per status page, in alphabetical order. Click a column to sort it; the order is for reading, not a ranking.</p>
+    <div class="table-wrap"><table class="league" id="league"></table></div>
+    <p class="note" id="leaguenote"></p>
+
+    <h2>Incidents per month</h2>
+    <p>Number of incidents that started each month, by the impact the provider posted. All panels share one scale.</p>
+    <div class="legend" id="legend-n"></div>
+    <div class="multiples" id="mult-n"></div>
+
+    <h2>Hours with an open incident</h2>
+    <p>Hours each month in which at least one incident was open. Overlapping incidents count once. The white part is hours with a major or critical incident open.</p>
+    <div class="legend" id="legend-h"></div>
+    <div class="multiples" id="mult-h"></div>
+
+    <h2>Time to resolve</h2>
+    <p>Hours from the posted start to the posted resolution, for incidents in the last 12 months. The dot is the median and the line runs from the 25th to the 75th percentile.</p>
+    <figure id="ttr"></figure>
+
+    <h2>When incidents start</h2>
+    <p>Incident start times over the last 12 months by day of week and hour (UTC). Darker cells have fewer incidents.</p>
+    <div class="toggle"><span class="lab">Page</span><select id="heatsel" aria-label="Status page"></select></div>
+    <figure id="heat"></figure>
+
+    <h2>What an incident costs</h2>
+    <div class="cost" id="cost"></div>
+
+    <h2>Latest incidents</h2>
+    <ul class="recent" id="recent"></ul>
+
+    <h2 id="sources">Sources and definitions</h2>
+    <p>Each row is one public status page. Severity is the provider's own label where the page has one; otherwise we take the worst component status the provider posted. "API or coding product" is our rule, written out for each page.</p>
+    <div class="table-wrap"><table id="srctable"></table></div>
+    <h3 style="font-weight:500;font-size:19px;margin:28px 0 8px">Not included</h3>
+    <ul id="missing"></ul>
+
+    <h2>How the numbers are built</h2>
+    <ul>
+      <li>An incident is an entry the provider posted on its status page. Scheduled maintenance is left out.</li>
+      <li>Start is the posted start time (Statuspage's started_at, else the time it was opened); end is the posted resolution. All times are UTC.</li>
+      <li>Incidents open longer than <span class="capH">72</span> hours count as <span class="capH">72</span> hours in hour-based measures (<span id="ncapped">0</span> incidents). Incidents still open run to the time of the update.</li>
+      <li>Some incidents are posted after the fact with the same start and end time (<span id="nzero">0</span> incidents). They count as incidents but add no hours and are left out of time to resolve.</li>
+      <li>Share of hours with a major or critical incident is the number of hours with at least one such incident open, divided by all hours in the window since the page's coverage starts.</li>
+      <li>Status pages report partial problems: higher error rates for some users or some models. An open incident does not mean the service was down for everyone.</li>
+      <li>Data are fetched once a day from each page's public feed. The incident table is in <a href="https://github.com/Nyxius-Labs/ai-reliability/data">monitor/data</a>; status-page content © the respective providers.</li>
+    </ul>
+  </main>
+  <div class="tip" id="tip" role="status"></div>
+  <nav class="nav">
+    <a href="https://nyxius.io/">Home</a><span class="sep">|</span><a href="https://nyxius.io/blog/">Blog</a><span class="sep">|</span><a href="https://nyxius.io/nyx/">Nyx</a><span class="sep">|</span><a href="http://x.com/NyxiusResearch" target="_blank" rel="noreferrer">X</a>
+  </nav>
+  <script src="ising.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+{
+ "providers": [
+  {
+   "id": "anthropic",
+   "name": "Anthropic",
+   "product": "Claude, Claude API, Claude Code",
+   "platform": "statuspage",
+   "url": "https://status.claude.com",
+   "definition": "Atlassian Statuspage. The provider sets an impact for each incident: none, minor, major or critical. Statuspage proposes one from the worst component status (degraded performance = minor, partial outage = major, major outage = critical), and the provider can change it.",
+   "api_rule": "Incident lists the Claude API, Claude Code, or Claude on a cloud platform (AWS, Google Cloud, Foundry) among affected components. The paper uses the Claude API and Claude Code.",
+   "coverage_start": "2023-01-01",
+   "ok": true,
+   "error": null,
+   "last_success": "2026-12-04T03:32:50Z"
+  },
+  {
+   "id": "openai",
+   "name": "OpenAI",
+   "product": "ChatGPT, OpenAI API, Codex",
+   "platform": "incidentio",
+   "url": "https://status.openai.com",
+   "definition": "incident.io. Incidents have no overall impact level. We use the worst component status the provider posted during the incident: degraded performance = minor, partial outage = major, full outage = critical; no affected component = none.",
+   "api_rule": "Incident affects a component in the APIs group or any Codex component. Older incidents whose components no longer exist on the page are classified by title (API or Codex).",
+   "coverage_start": "2023-01-05",
+   "ok": true,
+   "error": null,
+   "last_success": "2026-12-04T03:32:50Z"
+  },
+  {
+   "id": "github-copilot",
+   "name": "GitHub Copilot",
+   "product": "Copilot (GitHub status page)",
+   "platform": "statuspage",
+   "url": "https://www.githubstatus.com",
+   "definition": "Atlassian Statuspage. The provider sets an impact for each incident: none, minor, major or critical. Statuspage proposes one from the worst component status (degraded performance = minor, partial outage = major, major outage = critical), and the provider can change it.",
+   "api_rule": "Only GitHub incidents that list a Copilot component are kept; all of them count as coding-product incidents.",
+   "coverage_start": "2023-01-01",
+   "ok": true,
+   "error": null,
+   "last_success": "2026-12-04T03:32:50Z"
+  },
+  {
+   "id": "google",
+   "name": "Google Cloud AI",
+   "product": "Vertex Gemini API, Gemini Code Assist, Agent Platform",
+   "platform": "gcp",
+   "url": "https://status.cloud.google.com",
+   "definition": "Google Cloud Service Health. Each incident has a severity (low, medium, high), which we map to minor, major, critical. Google's public feed lists only incidents it chose to publish there (8 across all of Google Cloud since February 2026 at the last fetch), so this row is not comparable with the others. The Gemini API in Google AI Studio has its own status page with no public machine-readable feed.",
+   "api_rule": "Only Google Cloud incidents that list a Gemini, Vertex AI or Agent Platform product are kept; API incidents are those listing the Gemini API on Vertex / Agent Platform, Gemini Code Assist, Model Garden or online inference.",
+   "coverage_start": "2026-02-27",
+   "ok": true,
+   "error": null,
+   "last_success": "2026-12-04T03:32:50Z"
+  },
+  {
+   "id": "mistral",
+   "name": "Mistral AI",
+   "product": "Le Chat, Mistral API, Vibe",
+   "platform": "compat",
+   "url": "https://status.mistral.ai",
+   "definition": "Statuspage-compatible feed with an impact per incident (none, minor, major, critical) set by the provider. The feed returns only the 50 most recent incidents; the history page is closed to automated requests, so older incidents are missing and history grows from the first fetch.",
+   "api_rule": "No components are published in the feed, so the incident title decides: API, platform, model, completions, endpoint, Codestral, Devstral or Vibe Code.",
+   "coverage_start": "2026-02-18",
+   "ok": true,
+   "error": null,
+   "last_success": "2026-12-04T03:32:50Z"
+  },
+  {
+   "id": "xai",
+   "name": "xAI and Cursor",
+   "product": "Grok, xAI API, Cursor (Grok Build)",
+   "platform": "xai",
+   "url": "https://status.x.ai",
+   "definition": "status.cursor.com now redirects to status.x.ai, so xAI and Cursor share one page and one row. The compat feed gives an impact (none, minor, major, critical) for the 50 latest incidents; older ones come from the RSS feed, whose severity words we map as info = none, disruption = minor, outage = major. Coverage starts in September 2026.",
+   "api_rule": "Everything except the consumer Grok products (Grok bot, grok.com, voice, Imagine, mobile apps) counts: the xAI API, the Agent SDK, and Cursor's IDE, CLI, cloud agents, automations and review agents.",
+   "coverage_start": "2026-09-07",
+   "ok": true,
+   "error": null,
+   "last_success": "2026-12-04T03:32:50Z"
+  },
+  {
+   "id": "deepseek",
+   "name": "DeepSeek",
+   "product": "DeepSeek chat, DeepSeek API",
+   "platform": "flashduty",
+   "url": "https://status.deepseek.com",
+   "definition": "Flashduty status page. No overall impact level; we use the worst component status posted during the incident: degraded = minor, partial outage = major, full outage = critical.",
+   "api_rule": "Incident lists a DeepSeek API service component, or has API in the title.",
+   "coverage_start": "2024-05-09",
+   "ok": true,
+   "error": null,
+   "last_success": "2026-12-04T03:32:50Z"
+  },
+  {
+   "id": "openrouter",
+   "name": "OpenRouter",
+   "product": "OpenRouter API",
+   "platform": "rss",
+   "url": "https://status.openrouter.ai",
+   "definition": "Datadog status page that publishes only an RSS feed of recent incidents. No severity is published, so impact is shown as unknown and OpenRouter is left out of severity-based measures. Upstream model provider errors are posted as OpenRouter incidents.",
+   "api_rule": "All incidents except those about sign-in, the website, the dashboard or billing.",
+   "coverage_start": "2026-09-23",
+   "ok": true,
+   "error": null,
+   "last_success": "2026-12-04T03:32:50Z"
+  },
+  {
+   "id": "groq",
+   "name": "Groq",
+   "product": "GroqCloud API",
+   "platform": "incidentio",
+   "url": "https://groqstatus.com",
+   "definition": "incident.io. Incidents have no overall impact level. We use the worst component status the provider posted during the incident: degraded performance = minor, partial outage = major, full outage = critical; no affected component = none.",
+   "api_rule": "Incident affects the API or any model component (everything except the website).",
+   "coverage_start": "2024-03-25",
+   "ok": true,
+   "error": null,
+   "last_success": "2026-12-04T03:32:50Z"
+  },
+  {
+   "id": "perplexity",
+   "name": "Perplexity",
+   "product": "Perplexity app, Sonar API",
+   "platform": "incidentio",
+   "url": "https://status.perplexity.com",
+   "definition": "incident.io. Incidents have no overall impact level. We use the worst component status the provider posted during the incident: degraded performance = minor, partial outage = major, full outage = critical; no affected component = none.",
+   "api_rule": "Incident lists the API component.",
+   "coverage_start": "2024-07-30",
+   "ok": true,
+   "error": null,
+   "last_success": "2026-12-04T03:32:50Z"
+  },
+  {
+   "id": "cohere",
+   "name": "Cohere",
+   "product": "Cohere API and models",
+   "platform": "incidentio",
+   "url": "https://status.cohere.com",
+   "definition": "incident.io. Incidents have no overall impact level. We use the worst component status the provider posted during the incident: degraded performance = minor, partial outage = major, full outage = critical; no affected component = none.",
+   "api_rule": "Incident affects an endpoint, a model, or infrastructure (everything except docs, playground and website).",
+   "coverage_start": "2024-02-12",
+   "ok": true,
+   "error": null,
+   "last_success": "2026-12-04T03:32:50Z"
+  }
+ ],
+ "missing": [
+  {
+   "name": "Together AI",
+   "url": "https://status.together.ai",
+   "reason": "Better Stack page built on automated uptime monitors. Its feed lists one incident (January 2025) and three maintenance notices, so there is no incident history to count."
+  },
+  {
+   "name": "Google AI Studio / Gemini API",
+   "url": "https://aistudio.google.com/status",
+   "reason": "The status page is a JavaScript app backed by a private Google API; there is no public feed. Gemini on Vertex AI is covered through Google Cloud Service Health."
+  },
+  {
+   "name": "Cursor (own page)",
+   "url": "https://status.cursor.com",
+   "reason": "Now redirects to status.x.ai and is counted in the xAI and Cursor row. Cursor's older incident history is no longer served."
+  }
+ ]
+}
