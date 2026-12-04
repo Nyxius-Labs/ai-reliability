@@ -106,7 +106,7 @@ def build(incidents, meta, missing, now):
     scoped = [r for r in incidents if r.get("in_scope", True) and r.get("start")]
     views = {}
     for view, keep in (("api", lambda r: r["api_coding"]), ("all", lambda r: True)):
-        V = dict(monthly={}, last90={}, last365={}, heat={}, recent=[])
+        V = dict(monthly={}, last90={}, last365={}, heat={}, recent=[], latest={})
         heat_all = [[0] * 24 for _ in range(7)]
         for m in meta:
             pid = m["id"]
@@ -135,6 +135,12 @@ def build(incidents, meta, missing, now):
                     h[st.weekday()][st.hour] += 1
                     heat_all[st.weekday()][st.hour] += 1
             V["heat"][pid] = h
+            rs_sorted = sorted(rs, key=lambda r: r["start"], reverse=True)
+            open_now = [r for r in rs_sorted if not r.get("end")]
+            last = rs_sorted[0] if rs_sorted else None
+            V["latest"][pid] = dict(
+                open=[dict(t=r["title"][:140], i=r["impact"], s=r["start"], u=r["url"]) for r in open_now[:3]],
+                last=dict(t=last["title"][:140], i=last["impact"], s=last["start"], e=last["end"], u=last["url"]) if last else None)
         V["heat"]["_all"] = heat_all
         rec = sorted((r for r in scoped if keep(r)), key=lambda r: r["start"], reverse=True)[:30]
         V["recent"] = [dict(p=r["provider"], t=r["title"][:140], i=r["impact"], s=r["start"], e=r["end"],

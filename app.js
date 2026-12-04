@@ -1,5 +1,5 @@
 /* AI Reliability page: draws every chart from data.json (built by monitor/build.py in
-   Nyxius-Labs/ai-outages). Plain JS and inline SVG, no libraries. */
+   Nyxius-Labs/ai-outages). Plain JS and inline SVG, no libraries. Repo: Nyxius-Labs/ai-reliability. */
 (() => {
   const NS = "http://www.w3.org/2000/svg";
   const INK = "#ffffff", MUTED = "#8c8c8c", GRID = "#3a3a3a", RULE = "#262626";
@@ -242,21 +242,42 @@
     const P = D.paper.values, live = D.paper.live || {};
     const v = (k) => P[k].value;
     $("cost").innerHTML = `
-      <p class="note" style="margin-top:0">Estimates from our paper <a href="https://nyxius.io/blog/ai-outages/">When the Model Goes Down</a>, for Claude only. They come from public GitHub activity around Claude's own incidents and do not carry over to other providers.</p>
+      <p class="note" style="margin-top:0">Estimates from our paper <a href="https://github.com/Nyxius-Labs/ai-outages">When the Model Goes Down</a>, for Claude only. They come from public GitHub activity around Claude's own incidents and do not carry over to other providers.</p>
       <div class="grid">
         <div><p class="big">about 11%</p><p class="lbl">less code pushed by heavy Claude Code users during major or critical incidents affecting the API or Claude Code, relative to developers who use no AI tools (${v("effCHeavy")} log points, p = ${v("pCHeavy")}). Pre-registered test, ${v("cIncidents")} incidents, October 2025 to August 2026.</p></div>
         <div><p class="big">no catch-up</p><p class="lbl">in the three hours after an incident (+${v("effCPost")} log points, p = ${v("pCPost").toFixed(2)}). Users of other AI tools show no drop (+${v("effCOther")}, adjusted p = ${v("holmCOther").toFixed(2)}).</p></div>
         <div><p class="big">~${v("lostPerHour")}</p><p class="lbl">public Claude-tagged commits lost per fully covered incident hour in 2025, when they averaged ${v("meanTagged")} an hour. In the incident hour, tagged commits fell ${Math.abs(v("evZero"))}%.</p></div>
         <div><p class="big">${live.hours_mc == null ? "n/a" : Math.round(live.hours_mc)} h</p><p class="lbl">with a major or critical Claude incident affecting the API or Claude Code open in the last 365 days, from the data on this page (${live.n_mc ?? "n/a"} incidents). This is the kind of incident the paper studies.</p></div>
       </div>
-      <p class="note">The per-hour figure is from June to September 2025 (${num(v("lostTotal"))} tagged commits over four months, ${v("lostShareTotal")}% of the total) and cannot be updated: GitHub stopped publishing commit messages in October 2025. Public repositories are a small part of AI-assisted work, so these numbers are a floor, not the full cost. Read the <a href="https://nyxius.io/blog/ai-outages/">blog post</a> or the <a href="https://github.com/Nyxius-Labs/ai-outages">paper and code</a>.</p>`;
+      <p class="note">The per-hour figure is from June to September 2025 (${num(v("lostTotal"))} tagged commits over four months, ${v("lostShareTotal")}% of the total) and cannot be updated: GitHub stopped publishing commit messages in October 2025. Public repositories are a small part of AI-assisted work, so these numbers are a floor, not the full cost. The <a href="https://github.com/Nyxius-Labs/ai-outages">paper and code</a> are public.</p>`;
   }
 
   // ---------------------------------------------------------------- recent, sources
   function recent() {
     const names = Object.fromEntries(D.providers.map((p) => [p.id, p.name]));
     $("recent").innerHTML = V().recent.slice(0, 15).map((r) =>
-      `<li><span class="when">${fmtDate(r.s)} · ${esc(names[r.p])} · <span class="imp ${r.i}">${r.i === "unknown" ? "severity not published" : r.i}</span> · ${fmtDur(r.d)}</span><br><a href="${esc(r.u)}">${esc(r.t)}</a></li>`).join("");
+      `<li><span class="when">${fmtDate(r.s)}</span><span class="who">${esc(names[r.p])}</span>` +
+      `<span><a href="${esc(r.u)}">${esc(r.t)}</a><span class="imp ${r.i}">${r.i === "unknown" ? "severity n/a" : r.i}</span> <span class="note mono">${fmtDur(r.d)}</span></span></li>`).join("");
+  }
+  function ago(iso) {
+    const h = (new Date(D.generated) - new Date(iso)) / 3.6e6;
+    if (h < 1) return `${Math.max(1, Math.round(h * 60))} min ago`;
+    if (h < 48) return `${Math.round(h)} h ago`;
+    const d = h / 24;
+    return d < 60 ? `${Math.round(d)} days ago` : `${Math.round(d / 30.4)} months ago`;
+  }
+  function nowCards() {
+    const L = V().latest || {};
+    $("nowgrid").innerHTML = providers().map((p) => {
+      const x = L[p.id] || { open: [], last: null };
+      const open = x.open.length > 0;
+      const state = open ? `${x.open.length} open incident${x.open.length > 1 ? "s" : ""}` : (p.ok === false ? "feed unavailable, stored data" : "no open incident");
+      const show = open ? x.open[0] : x.last;
+      const line = show
+        ? `${open ? "" : `Last: ${ago(show.s)}`}${open ? `Since ${ago(show.s)}` : ""}<span class="imp ${show.i}">${show.i === "unknown" ? "severity n/a" : show.i}</span><br><a href="${esc(show.u)}">${esc(show.t)}</a>`
+        : "No incidents in the data";
+      return `<div class="card${open ? " open" : ""}"><div class="top"><span class="st" aria-hidden="true"></span>${esc(p.name)}</div><div class="state">${state}</div><div class="last">${line}</div></div>`;
+    }).join("");
   }
   function sourcesTable() {
     $("srctable").innerHTML = "<thead><tr><th>Page</th><th>Severity</th><th>API or coding product</th><th>Coverage from</th></tr></thead><tbody>" +
@@ -268,7 +289,7 @@
     $("viewnote").textContent = view === "api"
       ? "Incidents that affect the provider's API or coding product (for example the Claude API and Claude Code, the OpenAI API and Codex, GitHub Copilot). The rule for each page is listed under Sources."
       : "Every incident on each page, including chat apps and websites. GitHub and Google Cloud are limited to their AI products.";
-    league(); multiples("n"); multiples("h"); ttr(); heat(); recent();
+    nowCards(); league(); multiples("n"); multiples("h"); ttr(); heat(); recent();
   }
 
   function init(data) {
