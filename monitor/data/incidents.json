@@ -1,11 +1,11 @@
 {
-"generated": "2026-12-07T08:17:02Z",
+"generated": "2026-12-07T09:17:01Z",
 "since": "2023-01-01",
 "sources": {
 "anthropic": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T08:17:02Z",
+"last_success": "2026-12-07T09:17:01Z",
 "n": 955,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2023-01-01"
@@ -13,7 +13,7 @@
 "openai": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T08:17:02Z",
+"last_success": "2026-12-07T09:17:01Z",
 "n": 1032,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2023-01-05"
@@ -21,7 +21,7 @@
 "github-copilot": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T08:17:02Z",
+"last_success": "2026-12-07T09:17:01Z",
 "n": 784,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2023-01-01"
@@ -29,7 +29,7 @@
 "google": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T08:17:02Z",
+"last_success": "2026-12-07T09:17:01Z",
 "n": 1,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-02-27"
@@ -37,7 +37,7 @@
 "mistral": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T08:17:02Z",
+"last_success": "2026-12-07T09:17:01Z",
 "n": 51,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-02-18"
@@ -45,7 +45,7 @@
 "xai": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T08:17:02Z",
+"last_success": "2026-12-07T09:17:01Z",
 "n": 84,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-09-07",
@@ -54,7 +54,7 @@
 "deepseek": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T08:17:02Z",
+"last_success": "2026-12-07T09:17:01Z",
 "n": 117,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-05-09"
@@ -62,7 +62,7 @@
 "openrouter": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T08:17:02Z",
+"last_success": "2026-12-07T09:17:01Z",
 "n": 8,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-09-23"
@@ -70,7 +70,7 @@
 "groq": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T08:17:02Z",
+"last_success": "2026-12-07T09:17:01Z",
 "n": 119,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-03-25"
@@ -78,7 +78,7 @@
 "perplexity": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T08:17:02Z",
+"last_success": "2026-12-07T09:17:01Z",
 "n": 38,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-07-30"
@@ -86,7 +86,7 @@
 "cohere": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T08:17:02Z",
+"last_success": "2026-12-07T09:17:01Z",
 "n": 66,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-02-12"
@@ -17716,9 +17716,9 @@
 "claude.ai"
 ],
 "start": "2026-12-07T07:30:15Z",
-"end": null,
-"duration_hours": null,
-"status": "identified",
+"end": "2026-12-07T08:21:35Z",
+"duration_hours": 0.855,
+"status": "resolved",
 "url": "https://stspg.io/cqvbn61lxbwh",
 "api_coding": true,
 "in_scope": true
@@ -60027,9 +60027,9 @@
 "IDE"
 ],
 "start": "2026-12-07T08:06:56Z",
-"end": null,
-"duration_hours": null,
-"status": "monitoring",
+"end": "2026-12-07T08:38:18Z",
+"duration_hours": 0.523,
+"status": "resolved",
 "url": "https://status.x.ai/history?incident=automations%2Fps_b8d31b3ae0d081ee",
 "api_coding": true,
 "in_scope": true
