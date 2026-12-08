@@ -1,11 +1,11 @@
 {
-"generated": "2026-12-07T20:17:01Z",
+"generated": "2026-12-08T07:17:01Z",
 "since": "2023-01-01",
 "sources": {
 "anthropic": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T20:17:01Z",
+"last_success": "2026-12-08T07:17:01Z",
 "n": 955,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2023-01-01"
@@ -13,15 +13,15 @@
 "openai": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T20:17:01Z",
-"n": 1032,
+"last_success": "2026-12-08T07:17:01Z",
+"n": 1033,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2023-01-05"
 },
 "github-copilot": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T20:17:01Z",
+"last_success": "2026-12-08T07:17:01Z",
 "n": 785,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2023-01-01"
@@ -29,7 +29,7 @@
 "google": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T20:17:01Z",
+"last_success": "2026-12-08T07:17:01Z",
 "n": 1,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-02-27"
@@ -37,7 +37,7 @@
 "mistral": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T20:17:01Z",
+"last_success": "2026-12-08T07:17:01Z",
 "n": 51,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-02-18"
@@ -45,7 +45,7 @@
 "xai": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T20:17:01Z",
+"last_success": "2026-12-08T07:17:01Z",
 "n": 86,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-09-07",
@@ -54,7 +54,7 @@
 "deepseek": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T20:17:01Z",
+"last_success": "2026-12-08T07:17:01Z",
 "n": 117,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-05-09"
@@ -62,7 +62,7 @@
 "openrouter": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T20:17:01Z",
+"last_success": "2026-12-08T07:17:01Z",
 "n": 8,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-09-23"
@@ -70,7 +70,7 @@
 "groq": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T20:17:01Z",
+"last_success": "2026-12-08T07:17:01Z",
 "n": 119,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-03-25"
@@ -78,7 +78,7 @@
 "perplexity": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T20:17:01Z",
+"last_success": "2026-12-08T07:17:01Z",
 "n": 38,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-07-30"
@@ -86,7 +86,7 @@
 "cohere": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-07T20:17:01Z",
+"last_success": "2026-12-08T07:17:01Z",
 "n": 66,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-02-12"
@@ -57737,6 +57737,38 @@
 "status": "resolved",
 "url": "https://status.openai.com/incidents/01M9771AXPCZWVY3RR7NRE11N6",
 "api_coding": false,
+"in_scope": true
+},
+{
+"provider": "openai",
+"incident_id": "01M9A77Y1ESXC8R0B0SV7Q3M8F",
+"title": "Elevated errors with ChatGPT conversations",
+"impact": "minor",
+"impact_raw": "worst component status: degraded_performance",
+"components": [
+"ChatGPT / Agent",
+"ChatGPT / ChatGPT Work",
+"ChatGPT / Codex in ChatGPT Desktop",
+"ChatGPT / Compliance API",
+"ChatGPT / Connectors/Apps",
+"ChatGPT / Conversations",
+"ChatGPT / Deep Research",
+"ChatGPT / File uploads",
+"ChatGPT / GPTs",
+"ChatGPT / Image Generation",
+"ChatGPT / Login",
+"ChatGPT / Search",
+"ChatGPT / Sites",
+"ChatGPT / Space",
+"ChatGPT / Voice mode",
+"ChatGPT / dots"
+],
+"start": "2026-12-08T07:00:16Z",
+"end": "2026-12-08T07:04:31Z",
+"duration_hours": 0.071,
+"status": "resolved",
+"url": "https://status.openai.com/incidents/01M9A77Y1ESXC8R0B0SV7Q3M8F",
+"api_coding": true,
 "in_scope": true
 },
 {
