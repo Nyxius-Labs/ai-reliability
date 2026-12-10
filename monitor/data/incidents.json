@@ -1,11 +1,11 @@
 {
-"generated": "2026-12-10T11:17:01Z",
+"generated": "2026-12-10T12:17:02Z",
 "since": "2023-01-01",
 "sources": {
 "anthropic": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-10T11:17:01Z",
+"last_success": "2026-12-10T12:17:02Z",
 "n": 956,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2023-01-01"
@@ -13,7 +13,7 @@
 "openai": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-10T11:17:01Z",
+"last_success": "2026-12-10T12:17:02Z",
 "n": 1034,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2023-01-05"
@@ -21,7 +21,7 @@
 "github-copilot": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-10T11:17:01Z",
+"last_success": "2026-12-10T12:17:02Z",
 "n": 785,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2023-01-01"
@@ -29,7 +29,7 @@
 "google": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-10T11:17:01Z",
+"last_success": "2026-12-10T12:17:02Z",
 "n": 1,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-02-27"
@@ -37,7 +37,7 @@
 "mistral": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-10T11:17:01Z",
+"last_success": "2026-12-10T12:17:02Z",
 "n": 52,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-02-18"
@@ -45,7 +45,7 @@
 "xai": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-10T11:17:01Z",
+"last_success": "2026-12-10T12:17:02Z",
 "n": 86,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-09-07",
@@ -54,7 +54,7 @@
 "deepseek": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-10T11:17:01Z",
+"last_success": "2026-12-10T12:17:02Z",
 "n": 117,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-05-09"
@@ -62,7 +62,7 @@
 "openrouter": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-10T11:17:01Z",
+"last_success": "2026-12-10T12:17:02Z",
 "n": 8,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-09-23"
@@ -70,7 +70,7 @@
 "groq": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-10T11:17:01Z",
+"last_success": "2026-12-10T12:17:02Z",
 "n": 119,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-03-25"
@@ -78,7 +78,7 @@
 "perplexity": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-10T11:17:01Z",
+"last_success": "2026-12-10T12:17:02Z",
 "n": 38,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-07-30"
@@ -86,7 +86,7 @@
 "cohere": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-10T11:17:01Z",
+"last_success": "2026-12-10T12:17:02Z",
 "n": 66,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-02-12"
@@ -56965,6 +56965,7 @@
 "ChatGPT / Connectors/Apps",
 "ChatGPT / Conversations",
 "ChatGPT / Deep Research",
+"ChatGPT / Dots",
 "ChatGPT / File uploads",
 "ChatGPT / GPTs",
 "ChatGPT / Image Generation",
@@ -56973,7 +56974,6 @@
 "ChatGPT / Sites",
 "ChatGPT / Space",
 "ChatGPT / Voice mode",
-"ChatGPT / dots",
 "Codex / CLI",
 "Codex / Codex API",
 "Codex / Codex Web"
@@ -57046,7 +57046,7 @@
 "impact": "minor",
 "impact_raw": "worst component status: degraded_performance",
 "components": [
-"ChatGPT / dots"
+"ChatGPT / Dots"
 ],
 "start": "2026-10-22T18:51:28Z",
 "end": "2026-10-22T20:55:48Z",
@@ -57197,7 +57197,7 @@
 "impact_raw": "worst component status: degraded_performance",
 "components": [
 "ChatGPT / ChatGPT Work",
-"ChatGPT / dots"
+"ChatGPT / Dots"
 ],
 "start": "2026-10-30T19:38:47Z",
 "end": "2026-10-30T21:14:12Z",
@@ -57249,7 +57249,7 @@
 "impact_raw": "worst component status: degraded_performance",
 "components": [
 "ChatGPT / ChatGPT Work",
-"ChatGPT / dots",
+"ChatGPT / Dots",
 "Codex / Codex Web"
 ],
 "start": "2026-11-05T15:25:03Z",
@@ -57363,10 +57363,10 @@
 "components": [
 "APIs / Live",
 "ChatGPT / ChatGPT Work",
+"ChatGPT / Dots",
 "ChatGPT / Login",
 "ChatGPT / Sites",
-"ChatGPT / Space",
-"ChatGPT / dots"
+"ChatGPT / Space"
 ],
 "start": "2026-11-11T20:43:51Z",
 "end": "2026-11-11T20:52:40Z",
@@ -57660,7 +57660,7 @@
 "components": [
 "ChatGPT / Codex in ChatGPT Desktop",
 "ChatGPT / Conversations",
-"ChatGPT / dots"
+"ChatGPT / Dots"
 ],
 "start": "2026-12-01T18:08:38Z",
 "end": "2026-12-01T19:03:57Z",
@@ -57785,6 +57785,7 @@
 "ChatGPT / Connectors/Apps",
 "ChatGPT / Conversations",
 "ChatGPT / Deep Research",
+"ChatGPT / Dots",
 "ChatGPT / File uploads",
 "ChatGPT / GPTs",
 "ChatGPT / Image Generation",
@@ -57792,8 +57793,7 @@
 "ChatGPT / Search",
 "ChatGPT / Sites",
 "ChatGPT / Space",
-"ChatGPT / Voice mode",
-"ChatGPT / dots"
+"ChatGPT / Voice mode"
 ],
 "start": "2026-12-08T07:00:16Z",
 "end": "2026-12-08T07:04:31Z",
@@ -57812,10 +57812,10 @@
 "components": [
 "ChatGPT / ChatGPT Work",
 "ChatGPT / Conversations",
+"ChatGPT / Dots",
 "ChatGPT / GPTs",
 "ChatGPT / Sites",
 "ChatGPT / Space",
-"ChatGPT / dots",
 "Codex / Codex Web"
 ],
 "start": "2026-12-10T09:33:16Z",
