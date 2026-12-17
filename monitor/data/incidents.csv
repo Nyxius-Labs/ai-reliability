@@ -3290,3 +3290,4 @@ xai,ps_3e32036412245933,Grok Bot computer tool errors and delays,minor,rss sever
 xai,ps_4ef1c61bf31169f0,Elevated errors on GPT models,minor,minor,Third-party Model Providers,2026-12-14T17:31:57Z,2026-12-14T18:26:51Z,0.915,resolved,True,True,https://status.x.ai/history?incident=third-party-models%2Fps_4ef1c61bf31169f0
 xai,ps_c6afe82ed042fc17,Some Grok Bot messages not getting a reply,minor,minor,Grok Bot,2026-12-14T23:03:56Z,2026-12-14T23:36:04Z,0.536,resolved,False,True,https://status.x.ai/history?incident=grok-bot%2Fps_c6afe82ed042fc17
 xai,ps_fa55151fa9a8ac4f,Bot not loading,critical,critical,Grok Bot,2026-12-17T16:21:00Z,2026-12-17T16:42:00Z,0.35,resolved,False,True,https://status.x.ai/history?incident=grok-bot%2Fps_fa55151fa9a8ac4f
+xai,ps_38cb27a78a1c1d57,Some Grok Bot messages failing or slow,none,none,Grok Bot,2026-12-17T22:30:09Z,2026-12-17T22:47:02Z,0.281,resolved,False,True,https://status.x.ai/history?incident=grok-bot%2Fps_38cb27a78a1c1d57
