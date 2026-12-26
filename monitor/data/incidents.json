@@ -1,11 +1,11 @@
 {
-"generated": "2026-12-26T00:17:01Z",
+"generated": "2026-12-26T01:17:02Z",
 "since": "2023-01-01",
 "sources": {
 "anthropic": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-26T00:17:01Z",
+"last_success": "2026-12-26T01:17:02Z",
 "n": 959,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2023-01-01"
@@ -13,7 +13,7 @@
 "openai": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-26T00:17:01Z",
+"last_success": "2026-12-26T01:17:02Z",
 "n": 1048,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2023-01-05"
@@ -21,7 +21,7 @@
 "github-copilot": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-26T00:17:01Z",
+"last_success": "2026-12-26T01:17:02Z",
 "n": 793,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2023-01-01"
@@ -29,7 +29,7 @@
 "google": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-26T00:17:01Z",
+"last_success": "2026-12-26T01:17:02Z",
 "n": 1,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-02-27"
@@ -37,15 +37,15 @@
 "mistral": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-26T00:17:01Z",
-"n": 56,
+"last_success": "2026-12-26T01:17:02Z",
+"n": 57,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-02-18"
 },
 "xai": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-26T00:17:01Z",
+"last_success": "2026-12-26T01:17:02Z",
 "n": 95,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-09-07",
@@ -54,7 +54,7 @@
 "deepseek": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-26T00:17:01Z",
+"last_success": "2026-12-26T01:17:02Z",
 "n": 121,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-05-09"
@@ -62,7 +62,7 @@
 "openrouter": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-26T00:17:01Z",
+"last_success": "2026-12-26T01:17:02Z",
 "n": 11,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2026-09-23"
@@ -70,7 +70,7 @@
 "groq": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-26T00:17:01Z",
+"last_success": "2026-12-26T01:17:02Z",
 "n": 119,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-03-25"
@@ -78,7 +78,7 @@
 "perplexity": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-26T00:17:01Z",
+"last_success": "2026-12-26T01:17:02Z",
 "n": 38,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-07-30"
@@ -86,7 +86,7 @@
 "cohere": {
 "ok": true,
 "error": null,
-"last_success": "2026-12-26T00:17:01Z",
+"last_success": "2026-12-26T01:17:02Z",
 "n": 66,
 "last_full": "2026-12-03T22:42:50Z",
 "coverage_start": "2024-02-12"
@@ -37538,6 +37538,21 @@
 "status": "resolved",
 "url": "https://status.mistral.ai/incidents/99b360a5-ef77-443e-87cf-8fa240fcda5e",
 "api_coding": true,
+"in_scope": true
+},
+{
+"provider": "mistral",
+"incident_id": "2ec0fb3d-a4ea-4184-9d28-85d82cf1f413",
+"title": "Mistral Services Impacted",
+"impact": "critical",
+"impact_raw": "critical",
+"components": [],
+"start": "2026-12-26T00:57:06Z",
+"end": null,
+"duration_hours": null,
+"status": "investigating",
+"url": "https://status.mistral.ai/incidents/2ec0fb3d-a4ea-4184-9d28-85d82cf1f413",
+"api_coding": false,
 "in_scope": true
 },
 {
